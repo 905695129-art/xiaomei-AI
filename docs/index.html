@@ -4328,6 +4328,20 @@ window.clearRecipientDelivery=function(){
   transform:none!important;font-size:12px!important;
 }
 </style>
+
+<style id="v162-recipient-theme-atmosphere">
+/* V162：男生预演层延续创建者所选主题的光韵，不再只有一层平面渐变 */
+#recipientDemo{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 16%,color-mix(in srgb,var(--glow,#f7d9e4) 48%,white) 0%,var(--bg1,#fff7f8) 56%,var(--bg2,#fcecef) 100%)!important;}
+#recipientDemo:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:min(112vw,620px);height:min(112vw,620px);left:50%;top:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 48% 42%,color-mix(in srgb,var(--glow,#f7d9e4) 76%,white) 0%,color-mix(in srgb,var(--accent,#ce8298) 25%,transparent) 38%,transparent 72%);filter:blur(22px);opacity:.78;animation:v162AtmosphereBreathe 7s ease-in-out infinite;}
+#recipientDemo:after{content:"✧　·　✦";position:absolute;z-index:0;pointer-events:none;right:8%;top:15%;font-size:17px;letter-spacing:9px;color:var(--accent2,#bd718b);opacity:.45;text-shadow:0 0 18px var(--glow,#f7d9e4);animation:v162AtmosphereTwinkle 4.6s ease-in-out infinite;}
+#recipientDemo .recipient-top,#recipientDemo .recipient-stage{position:relative;z-index:1;}
+#recipientDemo[data-level-theme="night"]{background:radial-gradient(1.5px 1.5px at 12% 17%,#fff9 45%,transparent 60%),radial-gradient(1px 1px at 82% 13%,#e7d7ffb8 45%,transparent 60%),radial-gradient(1.5px 1.5px at 72% 38%,#fff8 45%,transparent 60%),radial-gradient(1px 1px at 22% 69%,#d8c8ffad 45%,transparent 60%),radial-gradient(ellipse at 50% 12%,#34385f 0%,#202541 58%,#14182f 100%)!important;}
+#recipientDemo[data-level-theme="night"]:before{background:radial-gradient(ellipse at 50% 40%,#8170b85c 0%,#454a8050 32%,transparent 72%);opacity:.95;}
+#recipientDemo[data-level-theme="night"]:after{color:#e8d8ff;text-shadow:0 0 18px #a99be8;}
+@keyframes v162AtmosphereBreathe{0%,100%{opacity:.58;transform:translateX(-50%) scale(.94)}50%{opacity:.9;transform:translateX(-50%) scale(1.08)}}
+@keyframes v162AtmosphereTwinkle{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:.62;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#recipientDemo:before,#recipientDemo:after{animation:none!important}}
+</style>
 </body></html>
 <style id="v156-level-question-glow-and-post-chapter-payment">
 #recipientStage .recipient-level .recipient-level-question{
