@@ -38,6 +38,7 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFFFFF5F7);
         getWindow().setNavigationBarColor(0xFFFFF5F7);
         webView = new WebView(this);
+        webView.setId(148);
         webView.setBackgroundColor(0xFFFFF9FA);
         setContentView(webView);
 
