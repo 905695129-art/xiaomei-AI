@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 import { corsHeadersFor, handleOptions, json } from "./http.ts";
 
 Deno.test("CORS reflects only an explicitly allowlisted origin", () => {
