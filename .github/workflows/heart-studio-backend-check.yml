@@ -57,7 +57,7 @@ jobs:
       - name: Test project schema validation
         run: deno test backend/supabase/functions/_shared/project-validation_test.ts
       - name: Test durable rate limiter
-        run: deno test backend/supabase/functions/_shared/rate-limit_test.ts
+        run: deno test --allow-env=HEART_STUDIO_ALLOWED_ORIGINS backend/supabase/functions/_shared/rate-limit_test.ts
       - name: Test media storage contract
         run: deno test backend/media/contract_test.ts
       - name: Test media upload service
