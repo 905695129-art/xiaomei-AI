@@ -1,0 +1,100 @@
+/// <reference lib="deno.ns" />
+import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { MediaService, MediaServiceError, type MediaObjectProvider, type MediaRepository, type PendingMedia, type VerifiedMediaFacts } from "./service.ts";
+import type { MediaUploadRequest } from "./contract.ts";
+
+const input: MediaUploadRequest = {
+  projectId: "project-1", shareId: "share-1", kind: "image",
+  declaredMime: "image/png", size: 100, sha256: "a".repeat(64),
+};
+const png = new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+const facts: VerifiedMediaFacts = {
+  size: 100, sha256: "a".repeat(64), prefix: png,
+  hasAudioTrack: false, hasVideoTrack: false,
+  durationSeconds: null, width: 100, height: 100,
+};
+const pending: PendingMedia = {
+  mediaId: "media-1", shareId: "share-1", projectId: "project-1",
+  objectKey: "server-generated/key", kind: "image", mime: "image/png",
+  size: 100, sha256: "a".repeat(64), status: "pending",
+  uploadExpiresAt: "2030-01-01T00:00:00.000Z",
+};
+
+function setup(overrides: {
+  authorized?: boolean; reserved?: PendingMedia | null; inspected?: VerifiedMediaFacts;
+  readable?: boolean; ready?: PendingMedia | null; putFails?: boolean; markReady?: boolean;
+} = {}) {
+  const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, deleted: 0 };
+  const repo: MediaRepository = {
+    authorizeCreator: async () => overrides.authorized ?? true,
+    reservePending: async () => { calls.reserved++; return overrides.reserved === undefined ? pending : overrides.reserved; },
+    getPending: async () => pending,
+    markReady: async () => { calls.ready++; return overrides.markReady ?? true; },
+    releasePending: async () => { calls.released++; },
+    shareIsReadable: async () => overrides.readable ?? true,
+    getReady: async () => overrides.ready === undefined ? { ...pending, status: "ready" } : overrides.ready,
+  };
+  const provider: MediaObjectProvider = {
+    createPutTicket: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", headers: { "Content-Type": "image/png" } }; },
+    inspectObject: async () => { calls.inspected++; return overrides.inspected ?? facts; },
+    createGetTicket: async () => { calls.get++; return "https://signed.invalid/get"; },
+    deleteObject: async () => { calls.deleted++; },
+  };
+  return { service: new MediaService(repo, provider, () => Date.parse("2029-01-01T00:00:00.000Z")), calls };
+}
+
+Deno.test("creator gets a short-lived PUT ticket without receiving the object key", async () => {
+  const { service } = setup();
+  const ticket = await service.createUploadTicket("share-1", "secret", input);
+  assertEquals(ticket.method, "PUT");
+  assertEquals(ticket.maxBytes, 100);
+  assertEquals("mediaId" in ticket, true);
+  assertEquals("objectKey" in ticket, false);
+  assertEquals(ticket.expiresAt, "2029-01-01T00:05:00.000Z");
+});
+
+Deno.test("unauthorized creator cannot reserve storage or mint a ticket", async () => {
+  const { service, calls } = setup({ authorized: false });
+  await assertRejects(() => service.createUploadTicket("share-1", "bad", input), MediaServiceError, "creator_unauthorized");
+  assertEquals(calls.reserved, 0);
+  assertEquals(calls.put, 0);
+});
+
+Deno.test("share mismatch and atomic quota rejection stop before signing", async () => {
+  const mismatch = setup();
+  await assertRejects(() => mismatch.service.createUploadTicket("other", "secret", input), MediaServiceError, "share_mismatch");
+  const quota = setup({ reserved: null });
+  await assertRejects(() => quota.service.createUploadTicket("share-1", "secret", input), MediaServiceError, "media_quota_exceeded");
+  assertEquals(quota.calls.put, 0);
+});
+
+Deno.test("provider ticket failure releases the pending reservation", async () => {
+  const { service, calls } = setup({ putFails: true });
+  await assertRejects(() => service.createUploadTicket("share-1", "secret", input), MediaServiceError, "upload_ticket_unavailable");
+  assertEquals(calls.released, 1);
+});
+
+Deno.test("finalize verifies object digest, signature and real track facts before activation", async () => {
+  const good = setup();
+  assertEquals(await good.service.finalizeUpload("share-1", "secret", "media-1"), { mediaId: "media-1", status: "ready" });
+  assertEquals(good.calls.ready, 1);
+  const badDigest = setup({ inspected: { ...facts, sha256: "b".repeat(64) } });
+  await assertRejects(() => badDigest.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_digest_mismatch");
+  assertEquals(badDigest.calls.ready, 0);
+  const badTrack = setup({ inspected: { ...facts, hasVideoTrack: true } });
+  await assertRejects(() => badTrack.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_track_mismatch");
+  assertEquals(badTrack.calls.ready, 0);
+});
+
+Deno.test("download ticket requires readable share and ready media belonging to that share", async () => {
+  const denied = setup({ readable: false });
+  await assertRejects(() => denied.service.createDownloadTicket("share-1", "media-1"), MediaServiceError, "share_unavailable");
+  assertEquals(denied.calls.get, 0);
+  const absent = setup({ ready: null });
+  await assertRejects(() => absent.service.createDownloadTicket("share-1", "media-1"), MediaServiceError, "media_not_found");
+  assertEquals(absent.calls.get, 0);
+  const ok = setup();
+  const ticket = await ok.service.createDownloadTicket("share-1", "media-1");
+  assertEquals(ticket.mime, "image/png");
+  assertEquals(ticket.url, "https://signed.invalid/get");
+});
