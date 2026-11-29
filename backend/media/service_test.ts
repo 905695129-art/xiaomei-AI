@@ -22,7 +22,7 @@ const pending: PendingMedia = {
 
 function setup(overrides: {
   authorized?: boolean; reserved?: PendingMedia | null; inspected?: VerifiedMediaFacts;
-  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean; deleteFailsOnce?: boolean; revokeDuringSigning?: boolean;
+  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; uploadMethod?: "PUT" | "POST"; uploadFields?: Record<string, string>; markReady?: boolean; deleteFailsOnce?: boolean; revokeDuringSigning?: boolean;
 } = {}) {
   const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, readable: 0, getReady: 0, deleted: 0, tombstoned: 0 };
   let revoked = false;
@@ -43,7 +43,7 @@ function setup(overrides: {
     },
   };
   const provider: MediaObjectProvider = {
-    createPutTicket: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", method: "PUT", headers: { "Content-Type": "image/png" } }; },
+    createPutTicket: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", method: overrides.uploadMethod ?? "PUT", headers: { "Content-Type": "image/png" }, ...(overrides.uploadFields ? { fields: overrides.uploadFields } : {}) }; },
     inspectObject: async () => { calls.inspected++; return overrides.inspected ?? facts; },
     createGetTicket: async () => {
       calls.get++;
@@ -63,6 +63,15 @@ Deno.test("creator gets a short-lived PUT ticket without receiving the object ke
   assertEquals("mediaId" in ticket, true);
   assertEquals("objectKey" in ticket, false);
   assertEquals(ticket.expiresAt, "2029-01-01T00:05:00.000Z");
+});
+
+Deno.test("service preserves provider POST form fields for OSS browser uploads", async () => {
+  const fields = { key: "private/object", policy: "signed-policy", "x-oss-signature": "sig" };
+  const { service } = setup({ uploadMethod: "POST", uploadFields: fields });
+  const ticket = await service.createUploadTicket("share-1", "secret", input);
+  assertEquals(ticket.method, "POST");
+  assertEquals(ticket.fields, fields);
+  assertEquals(ticket.url, "https://signed.invalid/put");
 });
 
 Deno.test("unauthorized creator cannot reserve storage or mint a ticket", async () => {
