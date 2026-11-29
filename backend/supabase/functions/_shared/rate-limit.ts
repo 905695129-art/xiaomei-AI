@@ -38,7 +38,7 @@ export async function enforceRateLimits(
   buckets: RateBucket[],
   pepper: string,
 ): Promise<Response | null> {
-  if (!pepper || pepper.length < 32) return json({ error: "rate_limit_unavailable" }, 503);
+  if (!pepper || pepper.length < 32) return json(req, { error: "rate_limit_unavailable" }, 503);
   const ip = clientIp(req);
   // Fail closed if the trusted edge address is missing.
   if (!ip) return json({ error: "rate_limit_unavailable" }, 503);
@@ -65,18 +65,9 @@ export async function enforceRateLimits(
     const result = data as { allowed?: boolean; retry_after_seconds?: number };
     if (result.allowed !== true) {
       const retryAfter = Math.max(1, Math.min(3600, Number(result.retry_after_seconds) || bucket.windowSeconds));
-      return new Response(JSON.stringify({ error: "rate_limit_exceeded", retryAfterSeconds: retryAfter }), {
-        status: 429,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff",
-          "Retry-After": String(retryAfter),
-        },
-      });
+      return json(req, { error: "rate_limit_exceeded", retryAfterSeconds: retryAfter }, 429, {
+        "Retry-After": String(retryAfter),
+      });;
     }
   }
   return null;
