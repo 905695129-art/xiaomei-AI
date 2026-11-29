@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { handleOptions, json, randomSecret, sha256 } from "../_shared/http.ts";
+import { handleOptions, inputErrorResponse, json, randomSecret, readJson, sha256 } from "../_shared/http.ts";
 
 const MAX_PROJECT_BYTES = 1_500_000;
 const MAX_LEVELS = 100;
@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   try {
-    const body = await req.json();
+    const body = await readJson(req, MAX_PROJECT_BYTES + 64_000);
     const project = body?.project;
     if (!project || typeof project !== "object" || Array.isArray(project)) return json({ error: "invalid_project" }, 400);
     if (project.product !== "Heart Studio" || !Array.isArray(project.levels) || !Array.isArray(project.items)) return json({ error: "invalid_heart_studio_backup" }, 400);
@@ -38,6 +38,8 @@ Deno.serve(async (req) => {
     if (error) throw error;
     return json({ id: data.id, shareToken: token, creatorSecret, createdAt: new Date().toISOString() }, 201);
   } catch (error) {
+    const inputError = inputErrorResponse(error);
+    if (inputError) return inputError;
     console.error("create-share failed", error);
     return json({ error: "share_create_failed" }, 500);
   }
