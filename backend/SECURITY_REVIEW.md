@@ -10,7 +10,8 @@
    - manage-share：请求体最多 8 KB。
    - 非 JSON、无效 JSON、超限请求分别返回明确 4xx，不再全部变成 500。
 2. **RPC 最小权限**：访问计数函数从 `SECURITY DEFINER` 改为 `SECURITY INVOKER`。Edge Function 使用 service_role 调用，而 service_role 本身已有相应表权限；不需要让函数以定义者权限运行。执行权限仍只授予 service_role。
-3. **响应安全头**：统一添加 `Cache-Control: no-store` 和 `X-Content-Type-Options: nosniff`。
+3. **Data API 最小授权**：Supabase 自 2026-10-30 起对新建的 `public` 表要求显式 GRANT。迁移现已只向 `service_role` 授予两张业务表的 CRUD 权限，继续撤销 `anon` / `authenticated`，避免部署后 Edge Function 因缺少表权限失败，同时不开放客户端直连。
+4. **响应安全头**：统一添加 `Cache-Control: no-store` 和 `X-Content-Type-Options: nosniff`。
 
 ## 尚未解决的上线阻断项
 
