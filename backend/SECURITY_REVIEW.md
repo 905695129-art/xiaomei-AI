@@ -32,7 +32,7 @@
 - 境外源站即使配合 CDN，大陆节点未缓存时仍可能跨境回源，不能保证每条动态 API 链路可用。CDN 若覆盖中国大陆，需先核实备案要求。
 - 在没有中国电信/联通/移动家庭宽带实测数据之前，不创建 Supabase 项目、不锁定新加坡区域、不对外承诺免 VPN 可用。
 
-## 本轮验证状态
+## 持久化限流（本轮新增）\n\n- 新增 `heart_studio_rate_limits` 表与 `consume_heart_studio_rate_limit` 原子 RPC，使用固定窗口 + `INSERT .. ON CONFLICT DO UPDATE`，并发请求不会绕过计数。\n- 限流表启用 RLS；匿名/认证角色无权限，只有 service_role 有表访问权和 RPC EXECUTE 权。RPC 使用 `SECURITY INVOKER`，不使用额外高权限上下文。\n- IP、分享 token、创建者密钥均在进入数据库前组合域前缀并 SHA-256；数据库不保存原始标识。\n- 各端点已接入 route-specific bucket，并在 RPC 缺失/报错或无法取得可信边缘 IP 时 fail-closed。\n- 限流阈值见 `backend/README.md`；需结合真实流量调整。固定窗口允许边界处短时突发，后续可按需要升级为滑动窗口/令牌桶。\n- 过期桶清理任务、WAF/网关层 DDoS 防护尚未配置；迁移尚未应用到任何 Supabase 项目，不能视为线上保护已生效。\n\n## 本轮验证状态
 
 - Deno CI 已由 GitHub Actions 触发，运行编号：46247044706。
 - 当前记录时 workflow 处于运行中，尚未取得成功结论。
