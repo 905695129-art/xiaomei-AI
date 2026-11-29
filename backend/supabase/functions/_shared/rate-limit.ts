@@ -26,7 +26,7 @@ export async function enforceRateLimits(
   // public write/read endpoints without a limiter.
   if (!ip) return json({ error: "rate_limit_unavailable" }, 503);
 
-  const checks = [{ scope: "ip", identity: ip, limit: 120, windowSeconds: 60 }, ...buckets];
+  const checks = [{ scope: "ip-global", identity: ip, limit: 120, windowSeconds: 60 }, ...buckets.map((bucket) => ({ ...bucket, identity: bucket.identity === "$ip" ? ip : bucket.identity }))];
   for (const bucket of checks) {
     const bucketHash = await sha256(`heart-studio:v1:${bucket.scope}:${bucket.identity}`);
     const { data, error } = await supabase.rpc("consume_heart_studio_rate_limit", {
