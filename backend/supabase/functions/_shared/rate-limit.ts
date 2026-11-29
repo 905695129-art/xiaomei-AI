@@ -1,0 +1,59 @@
+import { sha256, json } from "./http.ts";
+
+type RateBucket = {
+  scope: string;
+  identity: string;
+  limit: number;
+  windowSeconds: number;
+};
+
+function clientIp(req: Request): string | null {
+  // Supabase's edge gateway supplies the forwarded client address.
+  // Never store the address itself; only a SHA-256 bucket key is persisted.
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const candidate = forwarded || req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim();
+  if (!candidate || candidate.length > 64 || !/^[0-9a-fA-F:.]+$/.test(candidate)) return null;
+  return candidate.toLowerCase();
+}
+
+export async function enforceRateLimits(
+  supabase: { rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> },
+  req: Request,
+  buckets: RateBucket[],
+): Promise<Response | null> {
+  const ip = clientIp(req);
+  // Fail closed: if the trusted edge address is missing, do not silently run
+  // public write/read endpoints without a limiter.
+  if (!ip) return json({ error: "rate_limit_unavailable" }, 503);
+
+  const checks = [{ scope: "ip", identity: ip, limit: 120, windowSeconds: 60 }, ...buckets];
+  for (const bucket of checks) {
+    const bucketHash = await sha256(`heart-studio:v1:${bucket.scope}:${bucket.identity}`);
+    const { data, error } = await supabase.rpc("consume_heart_studio_rate_limit", {
+      p_bucket_hash: bucketHash,
+      p_limit: bucket.limit,
+      p_window_seconds: bucket.windowSeconds,
+    });
+    if (error || !data || typeof data !== "object") {
+      console.error("rate limiter unavailable", error?.message ?? "invalid_rpc_result");
+      return json({ error: "rate_limit_unavailable" }, 503);
+    }
+    const result = data as { allowed?: boolean; retry_after_seconds?: number };
+    if (result.allowed !== true) {
+      const retryAfter = Math.max(1, Math.min(3600, Number(result.retry_after_seconds) || bucket.windowSeconds));
+      return new Response(JSON.stringify({ error: "rate_limit_exceeded", retryAfterSeconds: retryAfter }), {
+        status: 429,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+          "Retry-After": String(retryAfter),
+        },
+      });
+    }
+  }
+  return null;
+}
