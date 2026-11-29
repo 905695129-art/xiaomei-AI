@@ -748,7 +748,7 @@ function renderRecipientStep(immediate=false){
  const safeLevels=Array.isArray(levels)&&levels.length?[...levels].sort((a,b)=>{const ai=Number(a.id),bi=Number(b.id);return Number.isFinite(ai)&&Number.isFinite(bi)?ai-bi:0;}):[{id:1,name:'第一份心意',price:0,hint:'从这里开始，慢慢走进这份心意。'}];
  if(recipientStep===2||recipientStep===3){applyRecipientLevelTheme(safeLevels[recipientLevelIndex]||safeLevels[0])}else{applyRecipientLevelTheme({theme:document.querySelector('.app')?.dataset.theme||'rose'})}
  if(recipientStep===0){box.innerHTML=`<div class="recipient-envelope">♡</div><div class="recipient-kicker">A LITTLE NOTE FOR YOU</div><h1 class="recipient-title">${who}，<br><em>${title}</em></h1>${coverData?`<div class="recipient-cover-photo"><img src="${coverData}" alt="这份心意的封面照片"></div>`:''}<p class="recipient-copy">${intro}</p><div class="recipient-actions"><button class="btn" id="recipientOpenHeart" onclick="recipientOpenBurst()">打开这份心意　♡</button></div><div class="recipient-foot">一份为你准备的专属邀请</div>`;}
- else if(recipientStep===1){let rows=safeLevels.map((l,i)=>{let paid=Number(l.price)>0,unlocked=!paid||recipientUnlocked.has(l.id);const previews=(items||[]).filter(x=>String(x.levelId)===String(l.id));const blur=previews.length?previews.slice(0,4).map((x,j)=>{const kind=({'照片':'photo','文字':'text','语音':'voice','视频':'video'}[x.type]||'text');const label=escapeHtml(x.text||x.name||'');if(kind==='photo')return `<span class="recipient-blur-piece photo recipient-teaser-photo" data-blob-key="${escapeHtml(x.blobKey||'')}"><span class="recipient-photo-loading">正在展开照片…</span></span>`;if(kind==='voice')return `<span class="recipient-blur-piece voice recipient-teaser-voice" aria-hidden="true"><span class="voice-play-mark">▶</span><span class="voice-wave">${Array.from({length:23},(_,k)=>`<i style="--bar:${[8,14,10,19,13,22,11,17,8,20,13,24,10,17,12,21,9,16,12,22,8,15,11][k]}px"></i>`).join('')}</span><small>语音心意</small></span>`;if(kind==='text'){const raw=(x.text||x.name||'有一段话想对你说').replace(/\s+/g,' ');const lines=raw.match(/.{1,18}/g)||[raw];return `<span class="recipient-blur-piece text recipient-teaser-text"><span class="teaser-text-lines">${lines.slice(0,4).map(t=>`<b>${escapeHtml(t)}</b>`).join('')}</span></span>`;}return `<span class="recipient-blur-piece video"><i>▶</i><b>${label||'一段影像'}</b></span>`}).join(''):'<span class="recipient-blur-piece text"><i>✧</i><b>等待她放入心意</b></span>';return `<div class="recipient-chapter-wrap"><button class="recipient-level ${unlocked?'is-open':'is-locked'}" onclick="openRecipientLevelById('${escapeHtml(String(l.id))}')"><span class="chapter-card-head"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="level-copy"><strong>${escapeHtml(l.name||'一份心意')}</strong><span class="recipient-level-question">${escapeHtml(l.question||l.hint||'为你准备的一段小旅程')}</span></span><span class="recipient-theme-label">${({rose:'🌷 粉雾',dream:'🌙 月光',gold:'✨ 鎏金',night:'🌌 星空'})[document.querySelector('.app')?.dataset.theme||'rose']||'♡ 专属主题'}</span></span><span class="recipient-level-teaser ${unlocked?'teaser-open':''}">${blur}</span><span class="chapter-card-price">${unlocked?(paid?'已解锁　✓':'免费开启　›'):'🔒　¥'+Number(l.price).toFixed(2)}</span></button></div>`}).join('');box.innerHTML=`<div class="recipient-love-sparkles" aria-hidden="true"><span>♡</span><i>✦</i><span>♥</span><i>✧</i><span>♡</span><b>❀</b><span>♥</span><i>✦</i><span>♡</span></div><div class="recipient-kicker">YOUR LITTLE JOURNEY</div><h1 class="recipient-title">一段为你准备的<br><em>心意旅程</em></h1><div class="recipient-list">${rows}</div><div class="recipient-swipe-cue"><span>‹</span> 左右滑动查看更多 <span>›</span></div><div class="recipient-foot">🔒 标有价格的章节需单独解锁 · 仅为交互演示</div>`;setTimeout(hydrateRecipientTeasers,0);}
+ else if(recipientStep===1){let rows=safeLevels.map((l,i)=>{let paid=Number(l.price)>0,unlocked=!paid||recipientUnlocked.has(l.id);const previews=(items||[]).filter(x=>String(x.levelId)===String(l.id));const blur=previews.length?([...previews].sort((a,b)=>((a.type==='照片'?0:1)-(b.type==='照片'?0:1))).slice(0,4)).map((x,j)=>{const kind=({'照片':'photo','文字':'text','语音':'voice','视频':'video'}[x.type]||'text');const label=escapeHtml(x.text||x.name||'');if(kind==='photo')return `<span class="recipient-blur-piece photo recipient-teaser-photo" data-blob-key="${escapeHtml(x.blobKey||'')}"><span class="recipient-photo-loading">正在展开照片…</span></span>`;if(kind==='voice')return `<span class="recipient-blur-piece voice recipient-teaser-voice" aria-hidden="true"><span class="voice-play-mark">▶</span><span class="voice-wave">${Array.from({length:23},(_,k)=>`<i style="--bar:${[8,14,10,19,13,22,11,17,8,20,13,24,10,17,12,21,9,16,12,22,8,15,11][k]}px"></i>`).join('')}</span><small>语音心意</small></span>`;if(kind==='text'){const raw=(x.text||x.name||'有一段话想对你说').replace(/\s+/g,' ');const lines=raw.match(/.{1,18}/g)||[raw];return `<span class="recipient-blur-piece text recipient-teaser-text"><span class="teaser-text-lines">${lines.slice(0,4).map(t=>`<b>${escapeHtml(t)}</b>`).join('')}</span></span>`;}return `<span class="recipient-blur-piece video"><i>▶</i><b>${label||'一段影像'}</b></span>`}).join(''):'<span class="recipient-blur-piece text"><i>✧</i><b>等待她放入心意</b></span>';return `<div class="recipient-chapter-wrap"><button class="recipient-level ${unlocked?'is-open':'is-locked'}" onclick="openRecipientLevelById('${escapeHtml(String(l.id))}')"><span class="chapter-card-head"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="level-copy"><strong>${escapeHtml(l.name||'一份心意')}</strong><span class="recipient-level-question">${escapeHtml(l.question||l.hint||'为你准备的一段小旅程')}</span></span><span class="recipient-theme-label">${({rose:'🌷 粉雾',dream:'🌙 月光',gold:'✨ 鎏金',night:'🌌 星空'})[document.querySelector('.app')?.dataset.theme||'rose']||'♡ 专属主题'}</span></span><span class="recipient-level-teaser ${unlocked?'teaser-open':''}">${blur}</span><span class="chapter-card-price">${unlocked?(paid?'已解锁　✓':'免费开启　›'):'🔒　¥'+Number(l.price).toFixed(2)}</span></button></div>`}).join('');box.innerHTML=`<div class="recipient-love-sparkles" aria-hidden="true"><span>♡</span><i>✦</i><span>♥</span><i>✧</i><span>♡</span><b>❀</b><span>♥</span><i>✦</i><span>♡</span></div><div class="recipient-kicker">YOUR LITTLE JOURNEY</div><h1 class="recipient-title">一段为你准备的<br><em>心意旅程</em></h1><div class="recipient-list">${rows}</div><div class="recipient-swipe-cue"><span>‹</span> 左右滑动查看更多 <span>›</span></div><div class="recipient-foot">🔒 标有价格的章节需单独解锁 · 仅为交互演示</div>`;setTimeout(hydrateRecipientTeasers,0);}
  else if(recipientStep===2){const l=safeLevels[recipientLevelIndex]||safeLevels[0];const paid=Number(l.price)>0,unlocked=recipientUnlocked.has(l.id)||(!l.question&&!paid);if(paid&&!unlocked){recipientStep=3;return renderRecipientStep(immediate)}const content=(items||[]).filter(x=>x.levelId===l.id);recipientDeliveryItems=content;recipientDeliveryIndex=0;box.innerHTML=`<div class="recipient-kicker">CHAPTER ${recipientLevelIndex+1} · UNLOCKED</div><div class="recipient-unlocked-mark">✧</div><h1 class="recipient-title">${escapeHtml(l.name||'这一份心意')}</h1><p class="recipient-copy">${escapeHtml(l.hint||'她为你准备的内容，会按顺序一份一份送到你面前。')}</p><div class="recipient-delivery-progress" id="recipientDeliveryProgress">正在为你展开这份心意</div><div class="recipient-delivery-slot" id="recipientDeliverySlot"><div class="recipient-content-item">${content.length?'正在准备第一份内容…':'这一关还没有添加内容。'}</div></div><div class="recipient-delivery-controls" id="recipientDeliveryControls"><button class="btn ghost" id="recipientPrev" onclick="recipientShowDelivery(recipientDeliveryIndex-1,true)" disabled>上一份</button><button class="btn" id="recipientNext" onclick="recipientShowDelivery(recipientDeliveryIndex+1,true)">下一份　→</button></div><div class="recipient-actions"><button class="btn ghost" onclick="recipientStep=1;clearRecipientDelivery();renderRecipientStep()">返回关卡列表</button><button class="btn ghost" onclick="recipientNextLevel()">${recipientLevelIndex<safeLevels.length-1?'继续下一关':'完成这段旅程　♡'}</button></div>`;if(content.length) setTimeout(()=>recipientShowDelivery(0,false),30);else document.getElementById('recipientDeliveryControls').style.display='none';}
  else if(recipientStep===3){
  const l=safeLevels[recipientLevelIndex]||safeLevels[0],tries=recipientAttempts[l.id]||0,hasQuestion=!!(l.question&&l.answer),exhausted=tries>=3;
@@ -818,8 +818,8 @@ function submitRecipientModalAnswer(){
 function renderRecipientChapterModal(){
  const demo=document.getElementById('recipientDemo'),stage=document.getElementById('recipientStage');if(!demo||!stage)return;
  const l=(Array.isArray(levels)&&levels[recipientLevelIndex])||{name:'专属章节',price:0,hint:'她为你准备了一份特别的心意。'};
- const paid=Number(l.price)>0,unlocked=!paid||recipientUnlocked.has(l.id);
- const themeName=({rose:'心动粉雾',dream:'月光梦境',gold:'鎏金时刻',night:'星空秘境'})[l.theme]||'专属主题';
+ applyRecipientLevelTheme(l);const paid=Number(l.price)>0,unlocked=!paid||recipientUnlocked.has(l.id);
+ const selectedTheme=document.querySelector('.app')?.dataset.theme||'rose';const themeName=({rose:'心动粉雾',dream:'月光梦境',gold:'鎏金时刻',night:'星空秘境'})[selectedTheme]||'专属主题';
  let body='';
  if(recipientStep===3){
   const tries=recipientAttempts[l.id]||0,hasQuestion=!!(l.question&&l.answer),exhausted=tries>=3;
@@ -4389,5 +4389,56 @@ window.clearRecipientDelivery=function(){
 #s3 .level-page-actions>#levelPageBack:focus-visible,
 #s3 .level-page-actions>#levelPageAdd:focus-visible{
   outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent)!important;outline-offset:2px;
+}
+</style>
+
+<style id="v161-recipient-breathing-photo-first-theme-sync">
+/* Soft breathing float: animate the wrapper, leaving the card's scale/hover transform intact. */
+#recipientStage .recipient-list .recipient-chapter-wrap{
+ animation:v161CardBreath 4.2s ease-in-out infinite!important;
+ will-change:transform!important;
+}
+#recipientStage .recipient-list .recipient-chapter-wrap:nth-child(2n){animation-delay:-2.1s!important}
+#recipientStage .recipient-list .recipient-chapter-wrap:nth-child(3n){animation-delay:-3.1s!important}
+@keyframes v161CardBreath{
+ 0%,100%{transform:translate3d(0,0,0)}
+ 50%{transform:translate3d(0,-5px,0)}
+}
+/* One large, softly blurred photo hero first; text, voice and video remain secondary previews. */
+#recipientStage .recipient-level-teaser{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(46px,auto)!important;
+ gap:7px!important;
+}
+#recipientStage .recipient-level-teaser .recipient-teaser-photo{
+ grid-column:1/-1!important;
+ grid-row:1!important;
+ display:flex!important;width:100%!important;min-height:154px!important;height:154px!important;
+ overflow:hidden!important;border-radius:16px!important;position:relative!important;
+ background:linear-gradient(145deg,#f5e6ed,#e9d6e4)!important;
+}
+#recipientStage .recipient-level-teaser .recipient-teaser-photo img{
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;filter:blur(7px)!important;transform:scale(1.09)!important;
+ opacity:.82!important;
+}
+#recipientStage .recipient-level-teaser .recipient-teaser-photo .recipient-photo-loading{
+ position:absolute!important;inset:auto 0 0!important;padding:8px!important;
+ text-align:center!important;font-size:10px!important;opacity:.75!important;
+ background:linear-gradient(transparent,rgba(20,15,35,.18))!important;
+}
+#recipientStage .recipient-level-teaser .recipient-teaser-text,
+#recipientStage .recipient-level-teaser .recipient-teaser-voice,
+#recipientStage .recipient-level-teaser .recipient-blur-piece.video{
+ min-height:48px!important;height:48px!important;border-radius:11px!important;
+ overflow:hidden!important;opacity:.88!important;
+}
+#recipientStage .recipient-level-teaser .recipient-blur-piece:not(.recipient-teaser-photo){grid-row:auto!important}
+#recipientDemo[data-level-theme="dream"] #recipientStage .recipient-teaser-photo{background:linear-gradient(145deg,#f7f4ff,#ded8f5)!important}
+#recipientDemo[data-level-theme="gold"] #recipientStage .recipient-teaser-photo{background:linear-gradient(145deg,#fff8e9,#ead9b9)!important}
+#recipientDemo[data-level-theme="night"] #recipientStage .recipient-teaser-photo{background:linear-gradient(145deg,#383e68,#1f2544)!important}
+@media(prefers-reduced-motion:reduce){
+ #recipientStage .recipient-list .recipient-chapter-wrap{animation:none!important;will-change:auto!important}
 }
 </style>
