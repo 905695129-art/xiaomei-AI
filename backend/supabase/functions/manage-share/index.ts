@@ -6,10 +6,10 @@ import { enforceRateLimits } from "../_shared/rate-limit.ts";
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (req.method !== "POST") return json(req, { error: "method_not_allowed" }, 405);
   try {
     const body = await readJson(req, 8_000) as Record<string, unknown>;
-    if (!validString(body?.creatorSecret, 32, 128) || !validString(body?.shareToken, 32, 128)) return json({ error: "not_found" }, 404);
+    if (!validString(body?.creatorSecret, 32, 128) || !validString(body?.shareToken, 32, 128)) return json(req, { error: "not_found" }, 404);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const limited = await enforceRateLimits(supabase, req, [
       { scope: "manage-share-ip", identity: "$ip", limit: 20, windowSeconds: 60 },
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
     const { data: project, error } = await supabase.from("heart_studio_projects")
       .select("id,creator_secret_hash").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
     if (error) throw error;
-    if (!project || project.creator_secret_hash !== await sha256(body.creatorSecret)) return json({ error: "not_found" }, 404);
+    if (!project || project.creator_secret_hash !== await sha256(body.creatorSecret)) return json(req, { error: "not_found" }, 404);
 
     if (body.action === "revoke") {
       const { data: revoked, error: revokeError } = await supabase.rpc(
@@ -27,20 +27,20 @@ Deno.serve(async (req) => {
         { p_share_id: project.id },
       );
       if (revokeError) throw revokeError;
-      if (revoked !== true) return json({ error: "not_found" }, 404);
-      return json({ revoked: true });
+      if (revoked !== true) return json(req, { error: "not_found" }, 404);
+      return json(req, { revoked: true });
     }
     if (body.action === "responses") {
       const { data, error: responseError } = await supabase.from("heart_studio_responses")
         .select("id,response_data,created_at").eq("project_id", project.id).order("created_at", { ascending: false }).limit(100);
       if (responseError) throw responseError;
-      return json({ responses: data ?? [] });
+      return json(req, { responses: data ?? [] });
     }
-    return json({ error: "unsupported_action" }, 400);
+    return json(req, { error: "unsupported_action" }, 400);
   } catch (error) {
     const inputError = inputErrorResponse(error);
     if (inputError) return inputError;
     console.error("manage-share failed", error);
-    return json({ error: "share_manage_failed" }, 500);
+    return json(req, { error: "share_manage_failed" }, 500);
   }
 });
