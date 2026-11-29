@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 import { validateHeartStudioProject } from "./project-validation.ts";
 
 const validProject = (): any => ({
