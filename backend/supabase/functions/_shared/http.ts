@@ -108,9 +108,9 @@ export function handleOptions(req: Request): Response | null {
   return new Response("ok", { headers: corsHeadersFor(req) });
 }
 
-export function inputErrorResponse(error: unknown): Response | null {
+export function inputErrorResponse(error: unknown, req: Request): Response | null {
   if (error instanceof HttpInputError) {
-    return json({ error: error.code }, error.status);
+    return json(req, { error: error.code }, error.status);
   }
   return null;
 }
