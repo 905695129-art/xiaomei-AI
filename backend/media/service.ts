@@ -50,7 +50,7 @@ export interface MediaObjectProvider {
     mime: string;
     maxBytes: number;
     expiresInSeconds: number;
-  }): Promise<{ url: string; headers: Record<string, string> }>;
+  }): Promise<{ url: string; method?: "PUT" | "POST"; headers: Record<string, string>; fields?: Record<string, string> }>;
   /** Provider implementation must stream/hash the private object and use a trusted media parser. */
   inspectObject(objectKey: string): Promise<VerifiedMediaFacts>;
   createGetTicket(input: {
@@ -108,9 +108,10 @@ export class MediaService {
       });
       return {
         mediaId: record.mediaId,
-        method: "PUT" as const,
+        method: signed.method ?? "PUT",
         url: signed.url,
         headers: signed.headers,
+        ...(signed.fields ? { fields: signed.fields } : {}),
         maxBytes: record.size,
         expiresAt: new Date(this.now() + UPLOAD_TICKET_TTL_SECONDS * 1000).toISOString(),
       };
