@@ -18,7 +18,7 @@ Deno.test("OSS PostObject policy binds exact key and MIME and enforces max bytes
   assertEquals(policy.expiration, expiresAt.toISOString());
   assertEquals(policy.conditions, [
     ["eq", "$key", "heart-studio/private/0123456789abcdef"],
-    ["eq", "$Content-Type", "image/png"],
+    ["eq", "$content-type", "image/png"],
     ["content-length-range", 1, 12 * 1024 * 1024],
     ["eq", "$success_action_status", "204"],
   ]);
