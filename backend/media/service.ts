@@ -66,9 +66,9 @@ export class MediaServiceError extends Error {
   }
 }
 
-const fail = (code: string): never => {
+function fail(code: string): never {
   throw new MediaServiceError(code);
-};
+}
 
 const UPLOAD_TICKET_TTL_SECONDS = 300;
 const DOWNLOAD_TICKET_TTL_SECONDS = 60;
