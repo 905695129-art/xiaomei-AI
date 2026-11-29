@@ -2,6 +2,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { handleOptions, inputErrorResponse, json, randomSecret, readJson, sha256, validateJsonTree } from "../_shared/http.ts";
+import { validateHeartStudioProject } from "../_shared/project-validation.ts";
 
 const MAX_PROJECT_BYTES = 1_500_000;
 const MAX_LEVELS = 100;
@@ -15,8 +16,11 @@ Deno.serve(async (req) => {
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request" }, 400);
     const project = body.project;
     if (!project || typeof project !== "object" || Array.isArray(project)) return json({ error: "invalid_project" }, 400);
-    if (project.product !== "Heart Studio" || !Array.isArray(project.levels) || !Array.isArray(project.items)) return json({ error: "invalid_heart_studio_backup" }, 400);
-    if (project.levels.length > MAX_LEVELS || project.items.length > MAX_ITEMS) return json({ error: "project_item_limit_exceeded" }, 413);
+    const schema = validateHeartStudioProject(project);
+    if (!schema.ok) {
+      const status = schema.code === "project_item_limit_exceeded" ? 413 : 400;
+      return json({ error: schema.code }, status);
+    }
     if (!validateJsonTree(project)) return json({ error: "invalid_project_structure" }, 400);
     const serialized = JSON.stringify(project);
     if (new TextEncoder().encode(serialized).length > MAX_PROJECT_BYTES) return json({ error: "project_too_large", maxBytes: MAX_PROJECT_BYTES }, 413);
