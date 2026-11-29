@@ -52,6 +52,8 @@ jobs:
         run: |
           deno fmt backend/supabase/functions backend/client backend/media
           deno fmt --check backend/supabase/functions backend/client backend/media
+      - name: Test exact-origin CORS policy
+        run: deno test --allow-env=HEART_STUDIO_ALLOWED_ORIGINS backend/supabase/functions/_shared/http_test.ts
       - name: Test project schema validation
         run: deno test backend/supabase/functions/_shared/project-validation_test.ts
       - name: Test durable rate limiter
