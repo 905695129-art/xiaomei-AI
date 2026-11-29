@@ -126,6 +126,31 @@ html,body{background:var(--bg1);color:var(--ink)}.app{background:radial-gradient
 .recipient-actions .btn{width:100%;min-width:0}
 .recipient-foot{font-size:9px;color:#b69ba4;margin-top:11px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.recipient-demo,.recipient-envelope{transition:none!important;animation:none!important}}
+
+/* V159: subtle, staggered floating motion for the recipient preview chapter cards */
+#recipientStage .recipient-list .recipient-chapter-wrap{
+ animation:v159ChapterBob 4.8s ease-in-out infinite;
+ will-change:transform;
+}
+#recipientStage .recipient-list .recipient-chapter-wrap:nth-child(2n){
+ animation-delay:-2.1s;
+}
+#recipientStage .recipient-list .recipient-chapter-wrap:nth-child(3n){
+ animation-delay:-3.2s;
+}
+#recipientStage .recipient-list .recipient-level{
+ transition:transform .28s ease,box-shadow .28s ease;
+}
+#recipientStage .recipient-list .recipient-level:active{
+ transform:translateY(-2px) scale(.995);
+}
+@keyframes v159ChapterBob{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-5px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #recipientStage .recipient-list .recipient-chapter-wrap{animation:none!important;will-change:auto}
+}
 </style>
 <style id="v39-recipient-motion-and-paywall">
 .recipient-stage{position:relative}
