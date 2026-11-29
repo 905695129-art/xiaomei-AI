@@ -79,7 +79,7 @@ jobs:
       - name: Test ali-oss v6 runtime bridge
         run: deno test backend/media/ali-oss-v6-bridge_test.ts
       - name: Test OSS runtime configuration
-        run: deno test backend/media/ali-oss-runtime_test.ts
+        run: deno test --node-modules-dir=auto backend/media/ali-oss-runtime_test.ts
       - name: Test media upload service
         run: deno test backend/media/service_test.ts backend/media/supabase-repository_test.ts
       - name: Test durable media cleanup worker
@@ -95,8 +95,8 @@ jobs:
           deno check backend/media/oss-verified-private-operations_test.ts
           deno check backend/media/ali-oss-v6-bridge.ts
           deno check backend/media/ali-oss-v6-bridge_test.ts
-          deno check backend/media/ali-oss-runtime.ts
-          deno check backend/media/ali-oss-runtime_test.ts
+          deno check --node-modules-dir=auto backend/media/ali-oss-runtime.ts
+          deno check --node-modules-dir=auto backend/media/ali-oss-runtime_test.ts
           deno check backend/media/service.ts
           deno check backend/media/supabase-repository.ts
           deno check backend/media/cleanup-worker.ts
