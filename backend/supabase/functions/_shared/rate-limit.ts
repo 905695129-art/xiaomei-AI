@@ -60,14 +60,14 @@ export async function enforceRateLimits(
     });
     if (error || !data || typeof data !== "object") {
       console.error("rate limiter unavailable", error?.message ?? "invalid_rpc_result");
-      return json({ error: "rate_limit_unavailable" }, 503);
+      return json(req, { error: "rate_limit_unavailable" }, 503);
     }
     const result = data as { allowed?: boolean; retry_after_seconds?: number };
     if (result.allowed !== true) {
       const retryAfter = Math.max(1, Math.min(3600, Number(result.retry_after_seconds) || bucket.windowSeconds));
       return json(req, { error: "rate_limit_exceeded", retryAfterSeconds: retryAfter }, 429, {
         "Retry-After": String(retryAfter),
-      });;
+      });
     }
   }
   return null;
