@@ -39,6 +39,7 @@ export interface MediaRepository {
   /** Conditional update: pending -> ready only while the share is draft/uploading. */
   markReady(shareId: string, mediaId: string): Promise<boolean>;
   releasePending(shareId: string, mediaId: string): Promise<void>;
+  markDeleted(shareId: string, mediaId: string): Promise<boolean>;
   shareIsReadable(shareId: string): Promise<boolean>;
   getReady(shareId: string, mediaId: string): Promise<PendingMedia | null>;
 }
@@ -188,7 +189,9 @@ export class MediaService {
   async deleteMedia(shareId: string, mediaId: string) {
     const record = await this.repository.getPending(shareId, mediaId);
     if (!record) return;
+    // Tombstone first: failed object deletion must never leave media readable.
+    const marked = await this.repository.markDeleted(shareId, mediaId);
+    if (!marked) return;
     await this.provider.deleteObject(record.objectKey);
-    await this.repository.releasePending(shareId, mediaId);
   }
 }
