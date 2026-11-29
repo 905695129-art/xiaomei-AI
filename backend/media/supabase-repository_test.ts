@@ -42,6 +42,7 @@ function fakeDb(options: { creatorHash?: string; revoked?: boolean; expired?: bo
     async rpc(name, args) {
       calls.rpc.push(name);
       calls.args.push(args);
+      if (name === "mark_heart_studio_media_deleted") return { data: true, error: null };
       if (name === "reserve_heart_studio_media") {
         return { data: [{ media_id: "media-1", object_key: "shares/share/media-1", upload_expires_at: "2030-01-01T00:00:00Z" }], error: null };
       }
@@ -78,6 +79,8 @@ Deno.test("ready transition and share-bound media lookups are scoped to their ID
   const { db, calls } = fakeDb();
   const repo = new SupabaseMediaRepository(db);
   assertEquals(await repo.markReady("share-1", "media-1"), true);
+  assertEquals(await repo.markDeleted("share-1", "media-1"), true);
+  assertEquals(calls.rpc[1], "mark_heart_studio_media_deleted");
   assertEquals(await repo.getPending("share-1", "media-1")?.then((row) => row?.status), "pending");
   assertEquals(await repo.getReady("share-1", "media-1")?.then((row) => row?.status), "ready");
   assertEquals(calls.args[0], { p_share_id: "share-1", p_media_id: "media-1" });
