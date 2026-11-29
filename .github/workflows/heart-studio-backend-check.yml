@@ -1,0 +1,33 @@
+name: Heart Studio backend validation
+
+on:
+  push:
+    branches: [heart-studio-v148-android-build]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/heart-studio-backend-check.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/heart-studio-backend-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Format check
+        run: deno fmt --check backend/supabase/functions backend/client
+      - name: Type-check Edge Functions
+        run: |
+          deno check backend/supabase/functions/create-share/index.ts
+          deno check backend/supabase/functions/get-share/index.ts
+          deno check backend/supabase/functions/submit-response/index.ts
+          deno check backend/supabase/functions/manage-share/index.ts
