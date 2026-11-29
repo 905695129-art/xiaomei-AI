@@ -166,9 +166,13 @@ declare
 begin
   update public.heart_studio_media
   set status = 'deleted', deleted_at = coalesce(deleted_at, now())
-  where id = p_media_id and share_id = p_share_id and status <> 'deleted';
+  where id = p_media_id and share_id = p_share_id;
   v_updated := found;
-  return v_updated;
+  -- Return true for an existing tombstone as well, so object deletion can retry.
+  return v_updated or exists (
+    select 1 from public.heart_studio_media
+    where id = p_media_id and share_id = p_share_id and status = 'deleted'
+  );
 end;
 $function$;
 
