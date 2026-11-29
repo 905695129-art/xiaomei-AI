@@ -36,7 +36,7 @@ export function validateHeartStudioProject(project: unknown): ValidationResult {
 
   const levelIds = new Set<string>();
   for (const raw of project.levels) {
-    if (!isRecord(raw) || !validId(raw.id) || !boundedString(raw.name, 100) || !raw.name.trim()) return { ok: false, code: "invalid_project_level" };
+    if (!isRecord(raw) || !validId(raw.id) || !boundedString(raw.name, 100) || typeof raw.name !== "string" || !raw.name.trim()) return { ok: false, code: "invalid_project_level" };
     const id = String(raw.id);
     if (levelIds.has(id)) return { ok: false, code: "duplicate_project_level_id" };
     levelIds.add(id);
