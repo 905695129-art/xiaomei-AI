@@ -1,13 +1,13 @@
 /// <reference lib="deno.ns" />
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { getSupabaseAdmin } from "../_shared/admin-client.ts";
 import { handleOptions, inputErrorResponse, json, readJson, sha256, validString, validateJsonTree } from "../_shared/http.ts";
 import { enforceRateLimits } from "../_shared/rate-limit.ts";
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
   if (req.method !== "POST") return json(req, { error: "method_not_allowed" }, 405);
-  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { client: supabase, secretKey: adminSecretKey } = getSupabaseAdmin();
   try {
     const body = await readJson(req, 24_000) as Record<string, unknown>;
     if (!validString(body?.shareToken, 32, 128)) return json(req, { error: "not_found" }, 404);
@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const limited = await enforceRateLimits(supabase, req, [
       { scope: "submit-response-ip", identity: "$ip", limit: 10, windowSeconds: 60 },
       { scope: "submit-response-share", identity: body.shareToken, limit: 20, windowSeconds: 60 },
-    ], Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+    ], adminSecretKey);
     if (limited) return limited;
     const { data: project, error: lookupError } = await supabase.from("heart_studio_projects")
       .select("id,expires_at,revoked_at").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
