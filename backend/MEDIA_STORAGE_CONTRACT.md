@@ -30,6 +30,16 @@
 - 先创建 pending media record 再签发 URL；未 finalize 的记录和对象按 TTL 清理，避免孤儿对象。
 - 删除必须幂等；删除分享时先将分享置为 revoked/expired，再异步删对象，防止删除过程中仍可签发下载 URL。
 
+
+## 已实现的供应商中立业务服务层（2026-11-29）
+- `media/service.ts` 将创建上传票据、finalize、下载票据三个动作与云厂商 SDK 解耦。
+- 创建票据前先验证 creatorSecret；数据库 repository 的 `reservePending` 必须在事务中原子执行媒体数量/总字节配额检查并预留记录，避免并发绕过配额。
+- PUT ticket 只返回 mediaId、短时 URL、固定 headers 和大小上限，不向浏览器返回内部 objectKey；上传票据有效期 5 分钟。
+- finalize 必须由 provider 对私有对象流式计算 SHA-256/真实大小，并调用可信媒体解析器检查轨道；服务层再比对 MIME/容器/音视频轨道、时长和尺寸，最后以条件更新 pending → ready，避免重复 finalize 或撤销竞态。
+- 下载票据要求分享当前可读、媒体属于该分享且状态 ready；下载 URL 有效期缩短为 60 秒，减少撤销后的残余访问窗口。
+- `service_test.ts` 覆盖创建者鉴权、分享归属、原子配额拒绝、签名服务故障回滚 pending、digest/容器/轨道校验、过期上传票据、状态竞争和下载授权。
+- 这是经过接口和自动化测试的业务编排层；尚未实现阿里云 OSS / 华为云 OBS 的实际签名与对象检查 adapter，也没有数据库 repository 实现或真实云端集成测试。
+
 ## 供应商落地映射
 - 阿里云候选：OSS 私有 Bucket + 服务端 STS/签名 URL + 境内 API/函数计算 + 境内 PostgreSQL；数据库与 OSS 同地域，服务端密钥放 KMS/环境密钥管理。
 - 华为云候选：OBS 私有桶 + 临时授权/签名 URL + FunctionGraph/API 网关 + 境内 PostgreSQL。
