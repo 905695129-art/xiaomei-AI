@@ -87,6 +87,7 @@ jobs:
           deno check backend/media/supabase-cleanup-repository.ts
       - name: Type-check Edge Functions
         run: |
+          deno check backend/supabase/functions/_shared/admin-credentials.ts
           deno check backend/supabase/functions/_shared/admin-client.ts
           deno check backend/supabase/functions/_shared/admin-client_test.ts
           deno check backend/supabase/functions/create-share/index.ts
