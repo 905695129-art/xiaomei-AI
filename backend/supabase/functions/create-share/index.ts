@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     if (error) throw error;
     return json(req, { id: data.id, shareToken: token, creatorSecret, createdAt: new Date().toISOString() }, 201);
   } catch (error) {
-    const inputError = inputErrorResponse(error);
+    const inputError = inputErrorResponse(error, req);
     if (inputError) return inputError;
     console.error("create-share failed", error);
     return json(req, { error: "share_create_failed" }, 500);
