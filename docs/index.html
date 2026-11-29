@@ -4145,7 +4145,7 @@ window.clearRecipientDelivery=function(){
     </div>
     <button type="button" class="btn" id="levelPageFinish" style="width:100%;margin-top:18px">完成关卡设置，查看作品　♡</button>`;
    card.querySelectorAll('.level-gate-option').forEach(el=>el.addEventListener('click',()=>setLevelGate(el.dataset.mode)));
-   const backButton=document.getElementById('levelPageBack');backButton.textContent=idx>1?'← 返回上一个关卡':'← 返回上一步';backButton.onclick=()=>{if(!saveLevelPageFields())return;window.persistProject?.();if(levelPageIndex>0){levelPageIndex--;activeLevel=levels[levelPageIndex].id;renderLevelPage();document.getElementById('s3').scrollTo({top:0,behavior:'smooth'});toast('已返回第 '+(levelPageIndex+1)+' 关。')}else{toast('当前只有第一关，返回作品信息页。');go(2)}};
+   const backButton=document.getElementById('levelPageBack');backButton.textContent=idx>1?'← 返回上一个关卡':'← 返回上一步';backButton.onclick=()=>{if(!saveLevelPageFields())return;if(levelPageIndex>0){levelPageIndex--;activeLevel=levels[levelPageIndex].id;window.persistProject?.();renderLevelPage();document.getElementById('s3').scrollTo({top:0,behavior:'smooth'});toast('已返回第 '+(levelPageIndex+1)+' 关。')}else{window.persistProject?.();toast('当前只有第一关，返回作品信息页。');go(2)}};
    document.getElementById('levelPageAdd').onclick=()=>{
      if(!saveLevelPageFields())return;
      const id=nextLevelId++;
