@@ -120,6 +120,17 @@ export class MediaService {
     }
   }
 
+  private async rejectAndClean(record: PendingMedia, code: string): Promise<never> {
+    // Invalid/expired uploads are made unreadable before best-effort object cleanup.
+    try {
+      const marked = await this.repository.markDeleted(record.shareId, record.mediaId);
+      if (marked) await this.provider.deleteObject(record.objectKey);
+    } catch {
+      // The tombstone remains authoritative; a cleanup worker must retry object deletion.
+    }
+    fail(code);
+  }
+
   async finalizeUpload(shareId: string, creatorSecret: string, mediaId: string) {
     if (!await this.repository.authorizeCreator(shareId, creatorSecret)) {
       fail("creator_unauthorized");
@@ -127,7 +138,7 @@ export class MediaService {
     const record = await this.repository.getPending(shareId, mediaId);
     if (!record || record.status !== "pending") fail("media_not_pending");
     const uploadExpiresAt = Date.parse(record.uploadExpiresAt);
-    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) fail("upload_ticket_expired");
+    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) {\n      return await this.rejectAndClean(record, "upload_ticket_expired");\n    }
 
     let facts: VerifiedMediaFacts;
     try {
@@ -136,18 +147,18 @@ export class MediaService {
       fail("media_inspection_failed");
     }
 
-    if (facts.size !== record.size || facts.size <= 0) fail("media_size_mismatch");
-    if (facts.sha256.toLowerCase() !== record.sha256.toLowerCase()) fail("media_digest_mismatch");
+    if (facts.size !== record.size || facts.size <= 0) return await this.rejectAndClean(record, "media_size_mismatch");
+    if (facts.sha256.toLowerCase() !== record.sha256.toLowerCase()) return await this.rejectAndClean(record, "media_digest_mismatch");
     const container = sniffMediaContainer(facts.prefix);
     if (!container || !mediaContainerAllowsMime(container, record.mime)) {
-      fail("media_signature_mismatch");
+      return await this.rejectAndClean(record, "media_signature_mismatch");
     }
-    if (!mimeMatchesKind(record.kind, record.mime)) fail("media_kind_mismatch");
+    if (!mimeMatchesKind(record.kind, record.mime)) return await this.rejectAndClean(record, "media_kind_mismatch");
 
     if (record.kind === "image") {
-      if (facts.hasAudioTrack || facts.hasVideoTrack) fail("media_track_mismatch");
+      if (facts.hasAudioTrack || facts.hasVideoTrack) return await this.rejectAndClean(record, "media_track_mismatch");
     } else if (record.kind === "audio") {
-      if (!facts.hasAudioTrack || facts.hasVideoTrack) fail("media_track_mismatch");
+      if (!facts.hasAudioTrack || facts.hasVideoTrack) return await this.rejectAndClean(record, "media_track_mismatch");
     } else if (!facts.hasVideoTrack) {
       fail("media_track_mismatch");
     }
@@ -155,14 +166,14 @@ export class MediaService {
     if (facts.durationSeconds != null &&
       (!Number.isFinite(facts.durationSeconds) || facts.durationSeconds <= 0 ||
         facts.durationSeconds > MAX_DURATION_SECONDS)) {
-      fail("media_duration_invalid");
+      return await this.rejectAndClean(record, "media_duration_invalid");
     }
     if (facts.width != null && (!Number.isSafeInteger(facts.width) ||
-      facts.width <= 0 || facts.width > MAX_DIMENSION)) fail("media_dimensions_invalid");
+      facts.width <= 0 || facts.width > MAX_DIMENSION)) return await this.rejectAndClean(record, "media_dimensions_invalid");
     if (facts.height != null && (!Number.isSafeInteger(facts.height) ||
-      facts.height <= 0 || facts.height > MAX_DIMENSION)) fail("media_dimensions_invalid");
+      facts.height <= 0 || facts.height > MAX_DIMENSION)) return await this.rejectAndClean(record, "media_dimensions_invalid");
 
-    if (!await this.repository.markReady(shareId, mediaId)) fail("media_state_conflict");
+    if (!await this.repository.markReady(shareId, mediaId)) return await this.rejectAndClean(record, "media_state_conflict");
     return { mediaId, status: "ready" as const };
   }
 
