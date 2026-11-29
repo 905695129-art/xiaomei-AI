@@ -1,7 +1,7 @@
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 export class HttpInputError extends Error {
@@ -93,4 +93,43 @@ export function inputErrorResponse(error: unknown): Response | null {
     return json({ error: error.code }, error.status);
   }
   return null;
+}
+
+/** Reject pathological or prototype-polluting JSON trees before persistence/rendering. */
+export function validateJsonTree(
+  value: unknown,
+  limits: { maxDepth?: number; maxNodes?: number; maxStringLength?: number } = {},
+): boolean {
+  const maxDepth = limits.maxDepth ?? 12;
+  const maxNodes = limits.maxNodes ?? 25_000;
+  const maxStringLength = limits.maxStringLength ?? 200_000;
+  let nodes = 0;
+  const seen = new Set<object>();
+
+  function visit(item: unknown, depth: number): boolean {
+    nodes += 1;
+    if (nodes > maxNodes || depth > maxDepth) return false;
+    if (item === null || typeof item === "boolean") return true;
+    if (typeof item === "number") return Number.isFinite(item);
+    if (typeof item === "string") return item.length <= maxStringLength;
+    if (typeof item !== "object") return false;
+    if (seen.has(item)) return false;
+    seen.add(item);
+
+    if (Array.isArray(item)) {
+      if (item.length > 1_000) return false;
+      return item.every((entry) => visit(entry, depth + 1));
+    }
+    const prototype = Object.getPrototypeOf(item);
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    const entries = Object.entries(item as Record<string, unknown>);
+    if (entries.length > 500) return false;
+    for (const [key, child] of entries) {
+      if (key.length > 128 || key === "__proto__" || key === "prototype" || key === "constructor") return false;
+      if (!visit(child, depth + 1)) return false;
+    }
+    return true;
+  }
+
+  return visit(value, 0);
 }
