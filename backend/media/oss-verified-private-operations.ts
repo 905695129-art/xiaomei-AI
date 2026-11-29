@@ -89,7 +89,7 @@ export class VerifiedOssPrivateObjectOperations implements OssPrivateObjectOpera
       throw new TypeError("stored_object_size_invalid");
     }
     const bytes = await readBounded(await this.client.getObject(objectKey), head.contentLength);
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const digest = await crypto.subtle.digest("SHA-256", bytes.slice().buffer as ArrayBuffer);
     const sha256 = Array.from(new Uint8Array(digest), (byte) =>
       byte.toString(16).padStart(2, "0")
     ).join("");
