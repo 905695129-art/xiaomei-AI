@@ -85,6 +85,7 @@ function showToast(message){
  window.setTimeout(()=>el("toast").classList.remove("show"),1900);
 }
 el("enter").addEventListener("click",()=>go(1));
+el("next2").addEventListener("click",()=>go(2));
 el("unlock1").addEventListener("click",()=>opened[1]?showToast("这一份已经解锁。"):openPayment(1));
 el("unlock2").addEventListener("click",()=>opened[2]?showToast("这一组照片已经打开。"):openPayment(2));
 el("unlock3").addEventListener("click",()=>opened[3]?showToast("惊喜已经揭晓。"):openPayment(3));
