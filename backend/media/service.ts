@@ -125,7 +125,8 @@ export class MediaService {
     }
     const record = await this.repository.getPending(shareId, mediaId);
     if (!record || record.status !== "pending") fail("media_not_pending");
-    const uploadExpiresAt = Date.parse(record.uploadExpiresAt);\n    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) fail("upload_ticket_expired");
+    const uploadExpiresAt = Date.parse(record.uploadExpiresAt);
+    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) fail("upload_ticket_expired");
 
     let facts: VerifiedMediaFacts;
     try {
