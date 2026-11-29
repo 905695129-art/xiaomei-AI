@@ -58,6 +58,8 @@ jobs:
         run: deno test backend/supabase/functions/_shared/project-validation_test.ts
       - name: Test durable rate limiter
         run: deno test --allow-env=HEART_STUDIO_ALLOWED_ORIGINS backend/supabase/functions/_shared/rate-limit_test.ts
+      - name: Test browser media upload helper
+        run: deno test backend/client/heart-studio-cloud_test.js
       - name: Test media storage contract
         run: deno test backend/media/contract_test.ts
       - name: Test strict OSS PostObject upload policy
