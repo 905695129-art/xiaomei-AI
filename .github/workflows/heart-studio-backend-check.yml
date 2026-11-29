@@ -72,6 +72,7 @@ jobs:
         run: |
           deno check backend/media/oss-post-policy.ts
           deno check backend/media/oss-post-signature.ts
+          deno check backend/media/oss-post-signature_test.ts
           deno check backend/media/service.ts
           deno check backend/media/supabase-repository.ts
           deno check backend/media/cleanup-worker.ts
