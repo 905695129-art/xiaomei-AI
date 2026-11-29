@@ -1,6 +1,6 @@
 /// <reference lib="deno.ns" />
 import { assertEquals, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { resolveSupabaseAdminCredentials } from "./admin-client.ts";
+import { resolveSupabaseAdminCredentials } from "./admin-credentials.ts";
 
 Deno.test("prefers the current named Supabase secret key", () => {
   assertEquals(resolveSupabaseAdminCredentials({
