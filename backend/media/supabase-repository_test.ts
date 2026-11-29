@@ -20,7 +20,7 @@ function fakeDb(options: { creatorHash?: string; revoked?: boolean; expired?: bo
             return {
               data: {
                 id: filters.id,
-                creator_secret_hash: options.creatorHash ?? "",
+                creator_secret_hash: options.creatorHash ?? "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
                 revoked_at: options.revoked ? "2029-01-01T00:00:00Z" : null,
                 expires_at: options.expired ? "2028-01-01T00:00:00Z" : null,
               },
@@ -54,7 +54,7 @@ function fakeDb(options: { creatorHash?: string; revoked?: boolean; expired?: bo
 Deno.test("creator authorization compares only the stored secret hash", async () => {
   const good = fakeDb();
   const repo = new SupabaseMediaRepository(good.db);
-  assertEquals(await repo.authorizeCreator("share-1", "secret"), false);
+  assertEquals(await repo.authorizeCreator("share-1", "secret"), true);
   assertEquals(await repo.authorizeCreator("share-1", "wrong"), false);
   assertEquals(await repo.authorizeCreator("share-1", ""), false);
   assertEquals(await new SupabaseMediaRepository(fakeDb({ revoked: true }).db).authorizeCreator("share-1", "secret"), false);
