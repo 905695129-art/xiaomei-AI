@@ -32,7 +32,7 @@ export class OssPostObjectProvider implements MediaObjectProvider {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async createPutTicket(input: {
+  async createUploadAuthorization(input: {
     objectKey: string;
     mime: string;
     maxBytes: number;
