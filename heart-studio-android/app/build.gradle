@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.heartstudio.mobile'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.heartstudio.mobile'
+        minSdk 23
+        targetSdk 35
+        versionCode 148
+        versionName '1.4.8'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
