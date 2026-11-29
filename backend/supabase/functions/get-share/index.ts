@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   let body: Record<string, unknown>;
   try { body = await readJson(req, 2_000) as Record<string, unknown>; }
-  catch (error) { const inputError = inputErrorResponse(error); if (inputError) return inputError; return json(req, { error: "invalid_request" }, 400); }
+  catch (error) { const inputError = inputErrorResponse(error, req); if (inputError) return inputError; return json(req, { error: "invalid_request" }, 400); }
   const token = body?.token;
   if (!validString(token, 32, 128)) return json(req, { error: "not_found" }, 404);
   const limited = await enforceRateLimits(supabase, req, [
