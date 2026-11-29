@@ -67,13 +67,13 @@ const MIME_BY_KIND: Record<MediaKind, readonly string[]> = {
 };
 
 export function validateMediaUpload(input: MediaUploadRequest): string | null {
-  if (!input.projectId || input.projectId.length > 100) return "invalid_project";
-  if (!input.shareId || input.shareId.length > 100) return "invalid_share";
-  if (!/^[a-f0-9]{64}$/i.test(input.sha256)) return "invalid_sha256";
+  if (typeof input.projectId !== "string" || !input.projectId || input.projectId.length > 100) return "invalid_project";
+  if (typeof input.shareId !== "string" || !input.shareId || input.shareId.length > 100) return "invalid_share";
+  if (typeof input.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(input.sha256)) return "invalid_sha256";
   if (!Number.isSafeInteger(input.size) || input.size <= 0) return "invalid_size";
-  if (!(input.kind in MEDIA_LIMITS)) return "invalid_kind";
+  if (typeof input.kind !== "string" || !Object.hasOwn(MEDIA_LIMITS, input.kind)) return "invalid_kind";
   if (input.size > MEDIA_LIMITS[input.kind]) return "media_too_large";
-  if (!MIME_BY_KIND[input.kind].includes(input.declaredMime)) return "mime_not_allowed";
+  if (typeof input.declaredMime !== "string" || !MIME_BY_KIND[input.kind].includes(input.declaredMime)) return "mime_not_allowed";
   return null;
 }
 
@@ -116,5 +116,5 @@ export function mediaContainerAllowsMime(container: MediaContainer, mime: string
 }
 
 export function mimeMatchesKind(kind: MediaKind, mime: string): boolean {
-  return MIME_BY_KIND[kind].includes(mime);
+  return Object.hasOwn(MIME_BY_KIND, kind) && MIME_BY_KIND[kind].includes(mime);
 }
