@@ -43,7 +43,7 @@ function setup(overrides: {
     },
   };
   const provider: MediaObjectProvider = {
-    createPutTicket: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", method: overrides.uploadMethod ?? "PUT", headers: { "Content-Type": "image/png" }, ...(overrides.uploadFields ? { fields: overrides.uploadFields } : {}) }; },
+    createUploadAuthorization: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", method: overrides.uploadMethod ?? "PUT", headers: { "Content-Type": "image/png" }, ...(overrides.uploadFields ? { fields: overrides.uploadFields } : {}) }; },
     inspectObject: async () => { calls.inspected++; return overrides.inspected ?? facts; },
     createGetTicket: async () => {
       calls.get++;
