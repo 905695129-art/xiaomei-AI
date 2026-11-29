@@ -53,7 +53,7 @@ begin
   do update set hit_count = current_bucket.hit_count + 1
   returning hit_count into v_hits;
 
-  v_retry := greatest(1, ceil(pg_catalog.extract(epoch from (v_window_start + pg_catalog.make_interval(secs => v_window_seconds) - v_now)))::integer);
+  v_retry := greatest(1, ceil(extract(epoch from (v_window_start + pg_catalog.make_interval(secs => v_window_seconds) - v_now)))::integer);
   return pg_catalog.jsonb_build_object(
     'allowed', v_hits <= p_limit,
     'retry_after_seconds', v_retry,
