@@ -11,9 +11,9 @@
 ## 部署前必须具备
 1. 创建一个 Supabase 项目并取得 Project URL 与服务端 Secret API key（新格式优先）；旧项目仍可使用 legacy service-role key。
 2. 在受控终端登录 Supabase CLI 并链接项目。
-3. 执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql`、`202611290005_heart_studio_media.sql`、`202611290006_heart_studio_media_cleanup.sql`），并验证限流与媒体清理 RPC 可用。
+3. 在 Supabase Dashboard 的 Integrations → Data API 中确认 Data API 已启用且 `public` schema 在 Exposed schemas 中。2026-10-30 起，新建表默认不再自动暴露；本项目迁移已对 `service_role` 显式授权、对 `anon`/`authenticated` 撤权并启用 RLS，但仍必须确认项目 Data API/schema 设置正确。随后执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql`、`202611290005_heart_studio_media.sql`、`202611290006_heart_studio_media_cleanup.sql`），并验证限流与媒体清理 RPC 可用。
 4. 将 `HEART_STUDIO_ALLOWED_ORIGINS` 与 `SUPABASE_URL` 配置好。Edge Functions 优先读取平台注入的 `SUPABASE_SECRET_KEYS` JSON 对象中的 `default` key；旧环境会回退读取 `SUPABASE_SERVICE_ROLE_KEY`。不要把服务端 Secret API key 放进自定义 `SUPABASE_*` secret（该前缀由平台保留），也不要把任何服务端密钥交给浏览器。`HEART_STUDIO_ALLOWED_ORIGINS` 必须是正式网页源站的精确 Origin 逗号分隔列表（例如 `https://your-domain.cn,https://www.your-domain.cn`），不要填写路径、尾部斜杠或 `*`。未配置时浏览器跨域访问默认不获授权。
-5. 部署四个 Edge Functions。
+5. 在可信终端设置 `SUPABASE_URL` 和 `SUPABASE_SECRET_KEYS`（或兼容的 `SUPABASE_SERVICE_ROLE_KEY`），运行 `deno run --allow-env=SUPABASE_URL,SUPABASE_SECRET_KEYS,SUPABASE_SERVICE_ROLE_KEY --allow-net backend/tools/data-api-preflight.ts`。脚本以 `limit=0` 检查四张核心表能否经 PostgREST 访问；任何权限/暴露问题都会失败退出，不输出密钥或服务端错误正文。该检查只验证 Data API 可达，不代替 Edge Function、RPC、RLS 和端到端验收。\n6. 部署四个 Edge Functions。
 6. 在正式域名上配置允许的 CORS 来源、隐私政策、删除/撤销流程和监控。
 7. 将 adapter 接入创建者保存/分享页，并把接收端从本地预演渲染改为读取 token 对应作品。
 
