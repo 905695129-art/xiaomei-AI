@@ -4103,13 +4103,6 @@ window.clearRecipientDelivery=function(){
     </div>
     <h2 class="level-page-title">第 ${idx} 关</h2>
     <p class="level-page-sub">每一关单独设置解锁方式，再添加文字、语音、照片或视频。</p>
-    <div id="levelQuestionFields" class="level-editor-section ${(l.gateMode||'paid')==='quiz'?'':'level-editor-hidden'}">
-      <label class="level-editor-label" for="levelPageQuestion">这一关要提出什么问题？</label>
-      <textarea id="levelPageQuestion" maxlength="160" placeholder="例如：我们第一次见面，是在哪一天？">${escapeHtml(l.question||'')}</textarea>
-      <small class="level-field-help">如果选择答题解锁，这里填写对方需要回答的问题。</small>
-      <label class="level-editor-label" for="levelPageAnswer" style="margin-top:13px">填写正确答案</label>
-      <input id="levelPageAnswer" maxlength="100" placeholder="填写正确答案（仅创建者可见）" value="${escapeHtml(l.answer||'')}">
-    </div>
     <div class="level-editor-section">
       <span class="level-editor-label">选择这一关的解锁方式</span>
       <div class="level-gate-options">
@@ -4127,6 +4120,13 @@ window.clearRecipientDelivery=function(){
         <label class="level-editor-label" for="levelPageFallbackPrice">答错三次后的付费解锁金额（元）</label>
         <input id="levelPageFallbackPrice" type="number" min="0.01" max="99999" step="0.01" value="${Number(l.price||9.9)}" placeholder="例如：9.90">
       </div>
+    </div>
+    <div id="levelQuestionFields" class="level-editor-section ${(l.gateMode||'paid')==='quiz'?'':'level-editor-hidden'}">
+      <label class="level-editor-label" for="levelPageQuestion">这一关要提出什么问题？</label>
+      <textarea id="levelPageQuestion" maxlength="160" placeholder="例如：我们第一次见面，是在哪一天？">${escapeHtml(l.question||'')}</textarea>
+      <small class="level-field-help">如果选择答题解锁，这里填写对方需要回答的问题。</small>
+      <label class="level-editor-label" for="levelPageAnswer" style="margin-top:13px">填写正确答案</label>
+      <input id="levelPageAnswer" maxlength="100" placeholder="填写正确答案（仅创建者可见）" value="${escapeHtml(l.answer||'')}">
     </div>
     <div class="level-editor-section">
       <span class="level-editor-label">给这一关添加内容</span>
@@ -4326,4 +4326,9 @@ window.clearRecipientDelivery=function(){
 #s3 .level-payment-step .level-page-actions{margin-top:20px!important}
 @media(prefers-reduced-motion:reduce){#recipientStage .recipient-level .recipient-level-question{animation:none!important}}
 </style>
-
+<style id="v157-gate-choice-first">
+#s3 .level-editor-section:first-of-type{margin-top:0!important}
+#s3 .level-gate-options{margin-top:9px}
+#s3 .level-editor-section:has(> .level-gate-options){padding:14px 13px;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--soft) 78%,white),transparent);box-shadow:0 8px 24px color-mix(in srgb,var(--glow) 22%,transparent)}
+#s3 .level-editor-section:has(> .level-gate-options)>.level-editor-label{font-size:15px;font-weight:800;color:var(--accent2);text-shadow:0 0 9px var(--glow)}
+</style>
