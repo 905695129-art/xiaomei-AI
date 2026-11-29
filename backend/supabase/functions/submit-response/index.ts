@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { handleOptions, inputErrorResponse, json, readJson, sha256, validString } from "../_shared/http.ts";
+import { handleOptions, inputErrorResponse, json, readJson, sha256, validString, validateJsonTree } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
     const body = await readJson(req, 24_000) as Record<string, unknown>;
     if (!validString(body?.shareToken, 32, 128)) return json({ error: "not_found" }, 404);
     const response = body?.response;
-    if (!response || typeof response !== "object" || Array.isArray(response)) return json({ error: "invalid_response" }, 400);
+    if (!response || typeof response !== "object" || Array.isArray(response) || !validateJsonTree(response, { maxDepth: 8, maxNodes: 2_000, maxStringLength: 8_000 })) return json({ error: "invalid_response" }, 400);
     const bytes = new TextEncoder().encode(JSON.stringify(response)).length;
     if (bytes > 20_000) return json({ error: "response_too_large" }, 413);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
