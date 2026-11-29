@@ -5,8 +5,6 @@ import { handleOptions, inputErrorResponse, json, randomSecret, readJson, sha256
 import { validateHeartStudioProject } from "../_shared/project-validation.ts";
 
 const MAX_PROJECT_BYTES = 1_500_000;
-const MAX_LEVELS = 100;
-const MAX_ITEMS = 500;
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
