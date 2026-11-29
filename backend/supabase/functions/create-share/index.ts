@@ -2,6 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { handleOptions, json, randomSecret, sha256 } from "../_shared/http.ts";
 
 const MAX_PROJECT_BYTES = 1_500_000;
+const MAX_LEVELS = 100;
+const MAX_ITEMS = 500;
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
@@ -10,9 +12,17 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const project = body?.project;
     if (!project || typeof project !== "object" || Array.isArray(project)) return json({ error: "invalid_project" }, 400);
+    if (project.product !== "Heart Studio" || !Array.isArray(project.levels) || !Array.isArray(project.items)) return json({ error: "invalid_heart_studio_backup" }, 400);
+    if (project.levels.length > MAX_LEVELS || project.items.length > MAX_ITEMS) return json({ error: "project_item_limit_exceeded" }, 413);
     const serialized = JSON.stringify(project);
     if (new TextEncoder().encode(serialized).length > MAX_PROJECT_BYTES) return json({ error: "project_too_large", maxBytes: MAX_PROJECT_BYTES }, 413);
-    if (project.product !== "Heart Studio" || !Array.isArray(project.levels) || !Array.isArray(project.items)) return json({ error: "invalid_heart_studio_backup" }, 400);
+
+    let expiresAt: string | null = null;
+    if (body.expiresAt != null) {
+      const parsed = new Date(body.expiresAt);
+      if (!Number.isFinite(parsed.getTime()) || parsed.getTime() <= Date.now()) return json({ error: "invalid_expiry" }, 400);
+      expiresAt = parsed.toISOString();
+    }
 
     const token = randomSecret(24);
     const creatorSecret = randomSecret(32);
@@ -21,7 +31,7 @@ Deno.serve(async (req) => {
       share_token_hash: await sha256(token),
       creator_secret_hash: await sha256(creatorSecret),
       project_data: project,
-      expires_at: body.expiresAt ?? null,
+      expires_at: expiresAt,
     }).select("id").single();
     if (error) throw error;
     return json({ id: data.id, shareToken: token, creatorSecret, createdAt: new Date().toISOString() }, 201);
