@@ -101,3 +101,34 @@ revoke all on function public.fail_heart_studio_media_cleanup(uuid, uuid, text) 
 grant execute on function public.claim_heart_studio_media_cleanup(integer) to service_role;
 grant execute on function public.complete_heart_studio_media_cleanup(uuid, uuid) to service_role;
 grant execute on function public.fail_heart_studio_media_cleanup(uuid, uuid, text) to service_role;
+
+
+-- Revoke a share and enqueue every associated media object atomically.
+create or replace function public.revoke_heart_studio_share_and_media(p_share_id uuid)
+returns boolean
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $function$
+declare
+  v_found boolean := false;
+begin
+  update public.heart_studio_projects
+  set revoked_at = coalesce(revoked_at, now())
+  where id = p_share_id;
+  v_found := found;
+  if not v_found then return false; end if;
+
+  update public.heart_studio_media
+  set status = 'deleted',
+      deleted_at = coalesce(deleted_at, now()),
+      cleanup_after = least(cleanup_after, now())
+  where share_id = p_share_id
+    and status <> 'deleted';
+
+  return true;
+end;
+$function$;
+
+revoke all on function public.revoke_heart_studio_share_and_media(uuid) from public, anon, authenticated;
+grant execute on function public.revoke_heart_studio_share_and_media(uuid) to service_role;
