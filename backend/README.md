@@ -1,0 +1,50 @@
+# Heart Studio V149 云端分享后端（待部署）
+
+本目录是在 V148 本地预览基础上新增的后端实现起点。它不改变当前在线预览，也不宣称云端功能已经上线。
+
+## 已准备的内容
+- Supabase 数据库迁移：匿名作品、分享 token 哈希、创建者密钥哈希、过期/撤销状态、访问计数、接收者回应。
+- Edge Functions：创建分享、读取分享、提交回应、创建者读取回应/撤销分享。
+- 前端 API adapter：`client/heart-studio-cloud.js`。
+- 直接匿名数据库访问已由 RLS 禁止；写入和读取经过 Edge Functions 校验。
+
+## 部署前必须具备
+1. 创建一个 Supabase 项目并取得 Project URL、anon key、service-role key。
+2. 在受控终端登录 Supabase CLI 并链接项目。
+3. 执行数据库迁移。
+4. 将 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 设置为 Edge Function secrets。
+5. 部署四个 Edge Functions。
+6. 在正式域名上配置允许的 CORS 来源、隐私政策、删除/撤销流程和监控。
+7. 将 adapter 接入创建者保存/分享页，并把接收端从本地预演渲染改为读取 token 对应作品。
+
+## 部署命令（由项目持有人在自己的 Supabase 环境执行）
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+supabase secrets set SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+supabase functions deploy create-share
+supabase functions deploy get-share
+supabase functions deploy submit-response
+supabase functions deploy manage-share
+```
+
+不要把 service-role key 放进网页、APK、GitHub 仓库或客户端配置。
+
+## API 契约
+- `POST /functions/v1/create-share`：`{ project, expiresAt? }`，返回一次性显示的 `shareToken` 与 `creatorSecret`。
+- `GET /functions/v1/get-share?token=...`：返回作品 JSON；失效、撤销或过期均返回 404。
+- `POST /functions/v1/submit-response`：`{ shareToken, response }`，接收者提交回应。
+- `POST /functions/v1/manage-share`：`{ action: "responses" | "revoke", shareToken, creatorSecret }`。
+
+## 当前明确未完成
+- 没有 Supabase 项目凭证，尚未部署到真实云端。
+- V148 HTML 尚未接入此 adapter，原来的邀请文案仍不是可跨设备访问的分享链接。
+- 图片/音频/视频尚未迁移到私有对象存储；当前创建接口限制作品 JSON 为 1.5 MB。大媒体必须先实现签名上传/下载与配额。
+- 尚未加入速率限制、垃圾内容举报/删除后台、正式隐私政策、监控和备份策略。
+- 不含支付订单、真实到账校验或自动退款。
+- creatorSecret 只在创建分享时返回一次；前端接入后必须提示用户安全保存，不能明文上传日志。
+
+## 上线门槛
+先完成项目凭证配置与部署，再接入前端；完成跨设备真机验收、媒体上传、回应回传、撤销/过期、滥用防护后，才可对外称“跨设备分享已上线”。
