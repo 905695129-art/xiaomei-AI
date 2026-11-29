@@ -49,3 +49,60 @@ export function createHeartStudioCloud({ supabaseUrl, anonKey, fetchImpl = fetch
     },
   });
 }
+
+/**
+ * Upload a media Blob using a provider-neutral ticket. OSS PostObject uses
+ * multipart/form-data and requires the file part to be appended last.
+ */
+export async function uploadMediaWithTicket(ticket, file, { fetchImpl = fetch, signal } = {}) {
+  if (!ticket || typeof ticket.url !== "string" || !ticket.url.startsWith("https://")) {
+    throw new TypeError("invalid_upload_ticket");
+  }
+  if (!file || typeof file.size !== "number" || typeof file.type !== "string" ||
+      !Number.isSafeInteger(file.size) || file.size <= 0 ||
+      !Number.isSafeInteger(ticket.maxBytes) || file.size > ticket.maxBytes) {
+    throw new TypeError("invalid_upload_file");
+  }
+  const method = ticket.method || "PUT";
+  let body;
+  const headers = { ...(ticket.headers || {}) };
+  if (method === "POST") {
+    if (!ticket.fields || typeof ticket.fields !== "object" ||
+        Array.isArray(ticket.fields) || !ticket.fields.key || !ticket.fields.policy ||
+        !ticket.fields["x-oss-signature"] ||
+        ticket.fields["Content-Type"] !== file.type) {
+      throw new TypeError("invalid_post_upload_ticket");
+    }
+    const form = new FormData();
+    for (const [key, value] of Object.entries(ticket.fields)) {
+      if (typeof value !== "string") throw new TypeError("invalid_post_upload_ticket");
+      form.append(key, value);
+    }
+    form.append("file", file);
+    body = form;
+    // Do not set Content-Type: the browser must add the multipart boundary.
+    delete headers["Content-Type"];
+    delete headers["content-type"];
+  } else if (method === "PUT") {
+    body = file;
+  } else {
+    throw new TypeError("unsupported_upload_method");
+  }
+
+  const response = await fetchImpl(ticket.url, {
+    method,
+    headers,
+    body,
+    signal,
+    cache: "no-store",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+  });
+  if (!response.ok) {
+    const error = new Error("Media upload failed");
+    error.status = response.status;
+    error.code = "media_upload_failed";
+    throw error;
+  }
+  return { ok: true, status: response.status };
+}
