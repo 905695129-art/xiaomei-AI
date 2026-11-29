@@ -12,7 +12,7 @@
 1. 创建一个 Supabase 项目并取得 Project URL、anon key、service-role key。
 2. 在受控终端登录 Supabase CLI 并链接项目。
 3. 执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql`、`202611290005_heart_studio_media.sql`、`202611290006_heart_studio_media_cleanup.sql`），并验证限流与媒体清理 RPC 可用。
-4. 将 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 设置为 Edge Function secrets。
+4. 将 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` 与 `HEART_STUDIO_ALLOWED_ORIGINS` 设置为 Edge Function secrets。`HEART_STUDIO_ALLOWED_ORIGINS` 必须是正式网页源站的精确 Origin 逗号分隔列表（例如 `https://your-domain.cn,https://www.your-domain.cn`），不要填写路径、尾部斜杠或 `*`。未配置时浏览器跨域访问默认不获授权。
 5. 部署四个 Edge Functions。
 6. 在正式域名上配置允许的 CORS 来源、隐私政策、删除/撤销流程和监控。
 7. 将 adapter 接入创建者保存/分享页，并把接收端从本地预演渲染改为读取 token 对应作品。
@@ -69,3 +69,11 @@ supabase functions deploy manage-share
 - 分享撤销改为单个事务 RPC：先撤销分享，再将全部关联媒体标记 deleted 并入队，避免“分享已撤销但媒体永远未进入清理队列”。
 - 生产必须配置定时触发器或受控 Worker，每次调用 `runOnce(50)`；数据库领取租约为 5 分钟，失败后采用 1 分钟起、最高 1 小时的退避重试。
 - 当前 Worker 仅有可测试的执行器，不是已运行的常驻服务或已配置的定时任务。上线时还需加服务端入口、运行凭证、监控和失败告警。
+
+
+## 浏览器跨域安全（代码已实现，部署时必须配置）
+- Edge Functions 不再返回通配符 `Access-Control-Allow-Origin: *`。
+- 所有 JSON 成功/错误响应、限流响应与 OPTIONS 预检都使用 `HEART_STUDIO_ALLOWED_ORIGINS` 精确匹配。
+- 不在白名单的 Origin 不会获得 CORS 授权；OPTIONS 预检返回 403。
+- 未配置白名单时默认不授权任何浏览器 Origin。原生客户端不依赖浏览器 CORS，但仍必须走服务端鉴权。
+- CI 覆盖允许来源、拒绝来源、无 Origin 请求及预检拒绝测试。
