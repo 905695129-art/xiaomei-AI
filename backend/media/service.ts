@@ -183,32 +183,33 @@ export class MediaService {
     if (!await this.repository.shareIsReadable(shareId)) fail("share_unavailable");
     const record = await this.repository.getReady(shareId, mediaId);
     if (!record || record.status !== "ready") fail("media_not_found");
+    let url: string;
     try {
-      const url = await this.provider.createGetTicket({
+      url = await this.provider.createGetTicket({
         objectKey: record.objectKey,
         expiresInSeconds: DOWNLOAD_TICKET_TTL_SECONDS,
       });
-
-      // Re-check authorization and media state after signing. If revocation or
-      // deletion raced with ticket creation, never disclose the newly minted URL.
-      const [stillReadable, stillReady] = await Promise.all([
-        this.repository.shareIsReadable(shareId),
-        this.repository.getReady(shareId, mediaId),
-      ]);
-      if (!stillReadable || !stillReady || stillReady.status !== "ready" ||
-        stillReady.objectKey !== record.objectKey) {
-        fail("share_unavailable");
-      }
-
-      return {
-        url,
-        mime: record.mime,
-        size: record.size,
-        expiresAt: new Date(this.now() + DOWNLOAD_TICKET_TTL_SECONDS * 1000).toISOString(),
-      };
     } catch {
       fail("download_ticket_unavailable");
     }
+
+    // Re-check authorization and media state after signing. If revocation or
+    // deletion raced with ticket creation, never disclose the newly minted URL.
+    const [stillReadable, stillReady] = await Promise.all([
+      this.repository.shareIsReadable(shareId),
+      this.repository.getReady(shareId, mediaId),
+    ]);
+    if (!stillReadable || !stillReady || stillReady.status !== "ready" ||
+      stillReady.objectKey !== record.objectKey) {
+      fail("share_unavailable");
+    }
+
+    return {
+      url,
+      mime: record.mime,
+      size: record.size,
+      expiresAt: new Date(this.now() + DOWNLOAD_TICKET_TTL_SECONDS * 1000).toISOString(),
+    };
   }
 
   async deleteMedia(shareId: string, mediaId: string) {
