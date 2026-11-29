@@ -1,6 +1,6 @@
 import { validateHeartStudioProject } from "./project-validation.ts";
 
-const validProject = () => ({
+const validProject = (): any => ({
   product: "Heart Studio",
   version: "V2 complete local backup",
   createdAt: "2026-11-29T09:00:00.000Z",
