@@ -2,6 +2,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { handleOptions, inputErrorResponse, json, readJson, sha256, validString, validateJsonTree } from "../_shared/http.ts";
+import { enforceRateLimits } from "../_shared/rate-limit.ts";
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
@@ -14,6 +15,11 @@ Deno.serve(async (req) => {
     const bytes = new TextEncoder().encode(JSON.stringify(response)).length;
     if (bytes > 20_000) return json({ error: "response_too_large" }, 413);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const limited = await enforceRateLimits(supabase, req, [
+      { scope: "submit-response-ip", identity: "$ip", limit: 10, windowSeconds: 60 },
+      { scope: "submit-response-share", identity: body.shareToken, limit: 20, windowSeconds: 60 },
+    ]);
+    if (limited) return limited;
     const { data: project, error: lookupError } = await supabase.from("heart_studio_projects")
       .select("id,expires_at,revoked_at").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
     if (lookupError) throw lookupError;
