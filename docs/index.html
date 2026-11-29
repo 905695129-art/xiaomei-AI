@@ -4138,4 +4138,62 @@ window.clearRecipientDelivery=function(){
 })();
 </script>
 
+
+<!-- V150: remove card-based chapter UI; place the editor directly on the screen. -->
+<style id="v150-full-screen-no-cards">
+#s3 .card.builder-card,
+#s3 .builder-card{
+  display:block!important;
+  width:100%!important;max-width:none!important;
+  margin:12px 0 0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  overflow:visible!important;
+}
+#s3 .level-page-head{margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+#s3 .level-page-count{padding:0;background:transparent;border-radius:0;font-size:12px;letter-spacing:.04em}
+#s3 .level-page-count b{font-size:23px}
+#s3 .level-page-title{font-size:clamp(27px,7vw,34px);margin:0 0 5px}
+#s3 .level-page-sub{margin:0 0 22px;font-size:12px}
+#s3 .level-editor-section{margin:0;padding:17px 0;border-bottom:1px solid color-mix(in srgb,var(--accent) 16%,transparent)}
+#s3 .level-editor-label{font-size:14px;margin-bottom:10px}
+#s3 .level-editor-section input:not([type=radio]),#s3 .level-editor-section textarea{
+  border:0!important;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,white)!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  padding:11px 2px!important;
+}
+#s3 .level-editor-section textarea{min-height:66px}
+#s3 .level-editor-section input:focus,#s3 .level-editor-section textarea:focus{
+  border-bottom:2px solid var(--accent)!important;outline:none!important;
+}
+#s3 .level-gate-options{display:flex;flex-direction:column;gap:0}
+#s3 .level-gate-option{
+  display:flex;align-items:center;gap:11px;padding:13px 2px;
+  border:0!important;border-bottom:1px solid color-mix(in srgb,var(--accent) 14%,transparent)!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  font-size:13px;font-weight:500;
+}
+#s3 .level-gate-option.active{color:var(--accent2);font-weight:700}
+#s3 .level-gate-option input{width:17px;height:17px;accent-color:var(--accent)}
+#s3 .level-price-wrap{margin-top:14px}
+#s3 .level-media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+#s3 .level-media-button{
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  padding:13px 2px;gap:6px;border-right:1px solid color-mix(in srgb,var(--accent) 14%,transparent)!important;
+}
+#s3 .level-media-button:last-child{border-right:0!important}
+#s3 .level-media-button i{font-size:24px}
+#s3 .level-media-button b{font-size:11px;font-weight:500}
+#s3 .level-current-items{margin-top:10px}
+#s3 .level-current-items .item,
+#s3 .level-current-items .content-item,
+#s3 .level-current-items .mini{
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#s3 .level-page-nav{margin-top:20px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--accent) 16%,transparent)}
+#s3 .level-page-delete{background:transparent!important}
+#s3 #levelPageFinish{margin-top:10px!important}
+#s3>.nav{display:none!important}
+</style>
+
 </body></html>
