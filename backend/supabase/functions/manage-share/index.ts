@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { handleOptions, inputErrorResponse, json, readJson, sha256, validString } from "../_shared/http.ts";
+import { constantTimeEqual, handleOptions, inputErrorResponse, json, readJson, sha256, validString } from "../_shared/http.ts";
 import { enforceRateLimits } from "../_shared/rate-limit.ts";
 
 Deno.serve(async (req) => {
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
     const { data: project, error } = await supabase.from("heart_studio_projects")
       .select("id,creator_secret_hash").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
     if (error) throw error;
-    if (!project || project.creator_secret_hash !== await sha256(body.creatorSecret)) return json(req, { error: "not_found" }, 404);
+    if (!project || !constantTimeEqual(String(project.creator_secret_hash ?? ""), await sha256(body.creatorSecret))) return json(req, { error: "not_found" }, 404);
 
     if (body.action === "revoke") {
       const { data: revoked, error: revokeError } = await supabase.rpc(
