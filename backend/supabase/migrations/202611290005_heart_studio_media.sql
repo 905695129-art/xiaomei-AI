@@ -150,9 +150,33 @@ $$;
 revoke all on function public.reserve_heart_studio_media(uuid, text, text, bigint, text) from public, anon, authenticated;
 revoke all on function public.mark_heart_studio_media_ready(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.release_heart_studio_pending_media(uuid, uuid) from public, anon, authenticated;
+
+-- Tombstone first so failed object deletion cannot leave media accessible.
+create or replace function public.mark_heart_studio_media_deleted(
+  p_share_id uuid,
+  p_media_id uuid
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $
+declare
+  v_updated boolean := false;
+begin
+  update public.heart_studio_media
+  set status = 'deleted', deleted_at = coalesce(deleted_at, now())
+  where id = p_media_id and share_id = p_share_id and status <> 'deleted';
+  v_updated := found;
+  return v_updated;
+end;
+$;
+
+revoke all on function public.mark_heart_studio_media_deleted(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.reserve_heart_studio_media(uuid, text, text, bigint, text) to service_role;
 grant execute on function public.mark_heart_studio_media_ready(uuid, uuid) to service_role;
 grant execute on function public.release_heart_studio_pending_media(uuid, uuid) to service_role;
+grant execute on function public.mark_heart_studio_media_deleted(uuid, uuid) to service_role;
 
 comment on table public.heart_studio_media is
   'Private object metadata only; objects remain in a private bucket and are accessed via short-lived signed tickets.';
