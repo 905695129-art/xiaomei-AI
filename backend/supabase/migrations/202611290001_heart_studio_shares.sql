@@ -34,6 +34,11 @@ alter table public.heart_studio_responses enable row level security;
 revoke all on public.heart_studio_projects from anon, authenticated;
 revoke all on public.heart_studio_responses from anon, authenticated;
 
+-- Supabase now requires explicit Data API grants for newly created public tables.
+-- Only the Edge Functions' service_role may access these tables through PostgREST.
+grant select, insert, update, delete on public.heart_studio_projects to service_role;
+grant select, insert, update, delete on public.heart_studio_responses to service_role;
+
 comment on table public.heart_studio_projects is
   'Anonymous Heart Studio share records. Token and creator secret are stored only as SHA-256 hashes.';
 comment on column public.heart_studio_projects.project_data is
