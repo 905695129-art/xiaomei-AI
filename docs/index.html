@@ -4358,3 +4358,36 @@ window.clearRecipientDelivery=function(){
 #s3 .level-editor-section:has(> .level-gate-options){padding:14px 13px;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--soft) 78%,white),transparent);box-shadow:0 8px 24px color-mix(in srgb,var(--glow) 22%,transparent)}
 #s3 .level-editor-section:has(> .level-gate-options)>.level-editor-label{font-size:15px;font-weight:800;color:var(--accent2);text-shadow:0 0 9px var(--glow)}
 </style>
+
+<style id="v160-transparent-gate-and-navigation">
+/* Remove the framed white panel around the unlock choices; keep the section in the same position. */
+#s3 .level-editor-section:has(> .level-gate-options){
+  padding:0!important;margin-top:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#s3 .level-editor-section:has(> .level-gate-options)>.level-editor-label{text-shadow:none!important}
+#s3 .level-gate-options{background:transparent!important}
+#s3 .level-gate-option{
+  background:transparent!important;background-image:none!important;box-shadow:none!important;border-radius:0!important;
+}
+#s3 .level-gate-option.active{
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;color:var(--accent2)!important;
+}
+/* Previous / next controls remain full-size and tappable, but no longer look like white buttons. */
+#s3 .level-page-actions>.btn,
+#s3 .level-page-actions>#levelPageBack,
+#s3 .level-page-actions>#levelPageAdd{
+  background:transparent!important;background-image:none!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;color:var(--accent2)!important;
+}
+#s3 .level-page-actions>.btn:active,
+#s3 .level-page-actions>#levelPageBack:active,
+#s3 .level-page-actions>#levelPageAdd:active{
+  background:transparent!important;box-shadow:none!important;filter:none!important;opacity:.68;transform:none!important;
+}
+#s3 .level-page-actions>.btn:focus-visible,
+#s3 .level-page-actions>#levelPageBack:focus-visible,
+#s3 .level-page-actions>#levelPageAdd:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent)!important;outline-offset:2px;
+}
+</style>
