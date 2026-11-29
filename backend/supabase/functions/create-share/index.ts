@@ -3,12 +3,18 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { handleOptions, inputErrorResponse, json, randomSecret, readJson, sha256, validateJsonTree } from "../_shared/http.ts";
 import { validateHeartStudioProject } from "../_shared/project-validation.ts";
+import { enforceRateLimits } from "../_shared/rate-limit.ts";
 
 const MAX_PROJECT_BYTES = 1_500_000;
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const limited = await enforceRateLimits(supabase, req, [
+    { scope: "create-share-ip", identity: "$ip", limit: 5, windowSeconds: 600 },
+  ]);
+  if (limited) return limited;
   try {
     const body = await readJson(req, MAX_PROJECT_BYTES + 64_000);
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request" }, 400);
@@ -32,7 +38,6 @@ Deno.serve(async (req) => {
 
     const token = randomSecret(24);
     const creatorSecret = randomSecret(32);
-    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data, error } = await supabase.from("heart_studio_projects").insert({
       share_token_hash: await sha256(token),
       creator_secret_hash: await sha256(creatorSecret),
