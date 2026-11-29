@@ -38,7 +38,7 @@
 - finalize 必须由 provider 对私有对象流式计算 SHA-256/真实大小，并调用可信媒体解析器检查轨道；服务层再比对 MIME/容器/音视频轨道、时长和尺寸，最后以条件更新 pending → ready，避免重复 finalize 或撤销竞态。
 - 下载票据要求分享当前可读、媒体属于该分享且状态 ready；下载 URL 有效期缩短为 60 秒，减少撤销后的残余访问窗口。
 - `service_test.ts` 覆盖创建者鉴权、分享归属、原子配额拒绝、签名服务故障回滚 pending、digest/容器/轨道校验、过期上传票据、状态竞争和下载授权。
-- 这是经过接口和自动化测试的业务编排层；尚未实现阿里云 OSS / 华为云 OBS 的实际签名与对象检查 adapter，也没有数据库 repository 实现或真实云端集成测试。
+- 数据层迁移 `supabase/migrations/202611290005_heart_studio_media.sql` 已增加私有媒体元数据表、数据库侧 MIME/单文件大小约束、项目行锁下原子配额预留（100 个文件/200 MiB）、服务端生成 object key、pending → ready 条件更新和 pending 释放 RPC。该 SQL 尚未在真实 PostgreSQL 执行。\n- 这是经过接口和自动化测试的业务编排层；尚未实现阿里云 OSS / 华为云 OBS 的实际签名与对象检查 adapter，也没有 TypeScript 数据库 repository 实现或真实云端集成测试。过期 pending/撤销后的对象清理 worker 与定时调度仍待实现。
 
 ## 供应商落地映射
 - 阿里云候选：OSS 私有 Bucket + 服务端 STS/签名 URL + 境内 API/函数计算 + 境内 PostgreSQL；数据库与 OSS 同地域，服务端密钥放 KMS/环境密钥管理。
