@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     }
     return json(req, { error: "unsupported_action" }, 400);
   } catch (error) {
-    const inputError = inputErrorResponse(error);
+    const inputError = inputErrorResponse(error, req);
     if (inputError) return inputError;
     console.error("manage-share failed", error);
     return json(req, { error: "share_manage_failed" }, 500);
