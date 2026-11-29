@@ -24,7 +24,7 @@ export function json(data: unknown, status = 200): Response {
 }
 
 /** Read a JSON request with a hard byte limit before parsing it. */
-export async function readJson(req: Request, maxBytes: number): Promise<unknown> {
+export async function readJson(req: Request, maxBytes: number): Promise<any> {
   const contentType = req.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {
     throw new HttpInputError(415, "content_type_must_be_json");
