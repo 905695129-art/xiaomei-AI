@@ -4492,3 +4492,42 @@ window.clearRecipientDelivery=function(){
  #recipientStage .recipient-list .recipient-chapter-wrap{animation:none!important;will-change:auto!important}
 }
 </style>
+
+<style id="v164-guided-interaction-and-delivery-theme">
+/* V164：每次操作都有按压反馈、自然过渡；接收内容持续沿用创建者所选主题。 */
+#recipientDemo #recipientStage button{transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s ease,box-shadow .22s ease,background-color .22s ease!important;transform-origin:center; -webkit-tap-highlight-color:transparent}
+#recipientDemo #recipientStage button:active{transform:translateY(1px) scale(.965)!important;filter:brightness(1.08)}
+#recipientDemo #recipientStage button:focus-visible{outline:2px solid var(--accent,#ce8298)!important;outline-offset:3px!important}
+#recipientDemo #recipientStage .recipient-actions .btn{position:relative;overflow:hidden}
+#recipientDemo #recipientStage .recipient-actions .btn.v164-tap-feedback{animation:v164TapCue .42s ease-out}
+@keyframes v164TapCue{0%{filter:brightness(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent,#ce8298) 0%,transparent)}35%{filter:brightness(1.12);box-shadow:0 0 0 7px color-mix(in srgb,var(--accent,#ce8298) 18%,transparent)}100%{filter:brightness(1);box-shadow:0 0 0 13px transparent}}
+#recipientDemo #recipientStage .recipient-stage-enter{animation:v164StageEnter .48s cubic-bezier(.18,.72,.2,1) both}
+@keyframes v164StageEnter{0%{opacity:0;transform:translate3d(0,15px,0) scale(.992);filter:blur(2px)}65%{opacity:1;transform:translate3d(0,-2px,0) scale(1);filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+#recipientDemo #recipientStage .recipient-delivery-card{transition:background .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease!important}
+#recipientDemo[data-level-theme="dream"] #recipientStage .recipient-delivery-card,#recipientDemo[data-level-theme="dream"] #recipientStage .recipient-content-item{background:linear-gradient(145deg,#f5f2ffed,#e7e2f9ed)!important;color:#514b70!important;border-color:#c9c0ed!important;box-shadow:0 12px 32px #887bb51c!important}
+#recipientDemo[data-level-theme="dream"] #recipientStage .recipient-delivery-text,#recipientDemo[data-level-theme="dream"] #recipientStage .recipient-delivery-name{color:#514b70!important}
+#recipientDemo[data-level-theme="dream"] #recipientStage .recipient-delivery-type{color:#8375bc!important}
+#recipientDemo[data-level-theme="gold"] #recipientStage .recipient-delivery-card,#recipientDemo[data-level-theme="gold"] #recipientStage .recipient-content-item{background:linear-gradient(145deg,#fff9edee,#f3e7d0ee)!important;color:#725a37!important;border-color:#e5d0a7!important;box-shadow:0 12px 32px #b18a4b20!important}
+#recipientDemo[data-level-theme="gold"] #recipientStage .recipient-delivery-text,#recipientDemo[data-level-theme="gold"] #recipientStage .recipient-delivery-name{color:#725a37!important}
+#recipientDemo[data-level-theme="gold"] #recipientStage .recipient-delivery-type{color:#a27d3e!important}
+#recipientDemo[data-level-theme="night"] #recipientStage .recipient-delivery-card{box-shadow:0 16px 42px #090d2866,inset 0 1px 0 #ffffff18!important}
+#recipientDemo[data-level-theme="rose"] #recipientStage .recipient-delivery-card{background:linear-gradient(145deg,#fffafd,#fff0f4)!important;color:#704d59!important;border-color:#f0d6e0!important}
+#recipientDemo[data-level-theme="rose"] #recipientStage .recipient-delivery-text,#recipientDemo[data-level-theme="rose"] #recipientStage .recipient-delivery-name{color:#704d59!important}
+@media(prefers-reduced-motion:reduce){#recipientDemo #recipientStage .recipient-stage-enter,#recipientDemo #recipientStage .recipient-actions .btn.v164-tap-feedback{animation:none!important}}
+</style>
+<script id="v164-guided-interaction-bridge">
+(function(){
+ if(window.__v164RecipientUX)return;window.__v164RecipientUX=true;
+ const stage=()=>document.getElementById('recipientStage');
+ function enter(){const root=stage();if(!root)return;const modal=root.querySelector('.recipient-modal-panel');const target=modal||root.querySelector(':scope > *:last-child')||root;if(!target)return;target.classList.remove('recipient-stage-enter');void target.offsetWidth;target.classList.add('recipient-stage-enter');}
+ function syncTheme(){const app=document.querySelector('.app'),demo=document.getElementById('recipientDemo');if(!demo)return;const t=app?.dataset.theme||'rose';demo.dataset.levelTheme=['rose','dream','gold','night'].includes(t)?t:'rose';}
+ const oldStep=window.renderRecipientStep;
+ if(typeof oldStep==='function')window.renderRecipientStep=function(){const result=oldStep.apply(this,arguments);syncTheme();requestAnimationFrame(enter);return result};
+ const oldModal=window.renderRecipientChapterModal;
+ if(typeof oldModal==='function')window.renderRecipientChapterModal=function(){const result=oldModal.apply(this,arguments);syncTheme();requestAnimationFrame(enter);return result};
+ const oldDelivery=window.recipientShowDelivery;
+ if(typeof oldDelivery==='function')window.recipientShowDelivery=async function(){syncTheme();const result=await oldDelivery.apply(this,arguments);syncTheme();return result};
+ document.addEventListener('click',function(e){const b=e.target.closest('#recipientDemo #recipientStage button');if(!b||b.disabled)return;b.classList.remove('v164-tap-feedback');void b.offsetWidth;b.classList.add('v164-tap-feedback');setTimeout(()=>b.classList.remove('v164-tap-feedback'),460);},{capture:true});
+ syncTheme();
+})();
+</script>
