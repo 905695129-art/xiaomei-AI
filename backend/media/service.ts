@@ -138,7 +138,9 @@ export class MediaService {
     const record = await this.repository.getPending(shareId, mediaId);
     if (!record || record.status !== "pending") fail("media_not_pending");
     const uploadExpiresAt = Date.parse(record.uploadExpiresAt);
-    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) {\n      return await this.rejectAndClean(record, "upload_ticket_expired");\n    }
+    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) {
+      return await this.rejectAndClean(record, "upload_ticket_expired");
+    }
 
     let facts: VerifiedMediaFacts;
     try {
@@ -160,7 +162,7 @@ export class MediaService {
     } else if (record.kind === "audio") {
       if (!facts.hasAudioTrack || facts.hasVideoTrack) return await this.rejectAndClean(record, "media_track_mismatch");
     } else if (!facts.hasVideoTrack) {
-      fail("media_track_mismatch");
+      return await this.rejectAndClean(record, "media_track_mismatch");
     }
 
     if (facts.durationSeconds != null &&
