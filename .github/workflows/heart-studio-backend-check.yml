@@ -33,6 +33,10 @@ jobs:
         run: deno test backend/supabase/functions/_shared/rate-limit_test.ts
       - name: Test media storage contract
         run: deno test backend/media/contract_test.ts
+      - name: Test media upload service
+        run: deno test backend/media/service_test.ts
+      - name: Type-check media service
+        run: deno check backend/media/service.ts
       - name: Type-check Edge Functions
         run: |
           deno check backend/supabase/functions/create-share/index.ts
