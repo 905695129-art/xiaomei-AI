@@ -420,7 +420,7 @@ window.addEventListener('DOMContentLoaded',()=>{document.querySelector('.app').d
  window.addItem=function(type,icon){editIndex=-1;editingType=type;recordedFile=null;$('modalTitle').textContent=({文字:'写下这一刻想说的话',照片:'放进一张珍藏照片',语音:'录下或上传一段声音',视频:'添加一段视频',互动问题:'写一个想邀请对方回答的问题',小惊喜:'藏下一份小惊喜'})[type]||'添加内容';$('detailLabel').textContent=labels[type]||'补充说明';$('detailText').value='';let ff=$('fileField'),inp=$('detailFile');ff.hidden=!['照片','语音','视频'].includes(type);inp.value='';inp.accept=type==='照片'?'image/*':type==='语音'?'audio/*':type==='视频'?'video/*':'*/*';let extra=$('detailMediaPreview');if(!extra){extra=document.createElement('div');extra.id='detailMediaPreview';ff.appendChild(extra)}extra.innerHTML='';let tools=$('recordTools');if(!tools){tools=document.createElement('div');tools.id='recordTools';tools.className='record-tools';ff.appendChild(tools)}tools.innerHTML='';if(type==='语音'){tools.innerHTML='<button type="button" id="startRecord">● 开始录音</button><button type="button" id="stopRecord" disabled>■ 停止录音</button><span class="record-status" id="recordStatus">也可以上传已有音频文件。</span>';tools.querySelector('#startRecord').onclick=startRecording;tools.querySelector('#stopRecord').onclick=stopRecording}if(type==='照片'||type==='视频')$('recordTools').innerHTML='<span class="record-status">选择文件后可立即预览，保存后会放入当前关卡。</span>';inp.onchange=()=>{recordedFile=null;previewMedia(inp.files[0])};$('editModal').classList.add('show')};
  async function startRecording(){try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('recordStatus').textContent='当前浏览器不支持录音，请上传音频文件。';return}let stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});recordedFile=new File([blob],'我的录音.'+(blob.type.includes('mp4')?'m4a':'webm'),{type:blob.type});let dt=new DataTransfer();dt.items.add(recordedFile);$('detailFile').files=dt.files;previewMedia(recordedFile);stream.getTracks().forEach(t=>t.stop());$('recordStatus').textContent='录音已完成，可以试听后保存。';$('startRecord').disabled=false;$('stopRecord').disabled=true};recorder.start();$('recordStatus').textContent='正在录音……说完后点击停止。';$('startRecord').disabled=true;$('stopRecord').disabled=false}catch(e){$('recordStatus').textContent='无法开启麦克风，请检查浏览器权限，或上传音频文件。'}}
  function stopRecording(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
- window.saveItem=async function(){let text=$('detailText').value.trim(),file=recordedFile||$('detailFile').files[0];if(['照片','语音','视频'].includes(editingType)&&!file&&!text){toast('先选择文件、录一段声音，或写一句说明 ♡');return}if(!text&&!file&&['文字','互动问题','小惊喜'].includes(editingType)){toast('写下一点点心意吧 ♡');return}let oldItem=editIndex>=0?items[editIndex]:null;let item={id:oldItem?.id||makeId(),type:editingType,text:text||'一份特别准备的内容',name:file?.name||oldItem?.name||'',mime:file?.type||oldItem?.mime||'',blobKey:file?makeId():(oldItem?.blobKey||''),levelId:activeLevel};if(file){const saveButton=$('editModal').querySelector('.btn:not(.ghost)');if(saveButton){saveButton.disabled=true;saveButton.dataset.originalText=saveButton.textContent;saveButton.textContent='正在安全保存…'}try{await blobSave(item.blobKey,file);item.size=file.size}catch(e){console.error('media save failed',e);toast('媒体文件没有保存成功，请检查浏览器存储空间后重试。');if(saveButton){saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||'保存'}return}finally{if(saveButton){saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||'保存'}}}else if(oldItem?.size)item.size=oldItem.size;if(editIndex>=0)items[editIndex]=item;else items.push(item);if(oldItem?.blobKey&&oldItem.blobKey!==item.blobKey){try{await blobDelete(oldItem.blobKey)}catch(e){console.warn('old media cleanup skipped',e)}}editIndex=-1;window.closeModal();renderItems();renderCreatorStep?.();if(current===4)window.renderPreview();reward();toast('这份内容已更新，预览也同步好了 ✨');persist()};
+ window.saveItem=async function(){let text=$('detailText').value.trim(),file=recordedFile||$('detailFile').files[0];if(['照片','语音','视频'].includes(editingType)&&!file&&!text){toast('先选择文件、录一段声音，或写一句说明 ♡');return}if(!text&&!file&&['文字','互动问题','小惊喜'].includes(editingType)){toast('写下一点点心意吧 ♡');return}let oldItem=editIndex>=0?items[editIndex]:null;let item={id:oldItem?.id||makeId(),type:editingType,text:text||'一份特别准备的内容',name:file?.name||oldItem?.name||'',mime:file?.type||oldItem?.mime||'',blobKey:file?makeId():(oldItem?.blobKey||''),levelId:activeLevel};if(file){const saveButton=$('editModal').querySelector('.btn:not(.ghost)');if(saveButton){saveButton.disabled=true;saveButton.dataset.originalText=saveButton.textContent;saveButton.textContent='正在安全保存…'}try{await blobSave(item.blobKey,file);item.size=file.size}catch(e){console.error('media save failed',e);toast('媒体文件没有保存成功，请检查浏览器存储空间后重试。');if(saveButton){saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||'保存'}return}finally{if(saveButton){saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||'保存'}}}else if(oldItem?.size)item.size=oldItem.size;if(editIndex>=0)items[editIndex]=item;else items.push(item);if(oldItem?.blobKey&&oldItem.blobKey!==item.blobKey){try{await blobDelete(oldItem.blobKey)}catch(e){console.warn('old media cleanup skipped',e)}}editIndex=-1;window.closeModal();renderItems();renderCreatorStep?.();if(current===4)window.renderPreview();reward();window.persistProject?.();toast('这份内容已保存，预览也同步好了 ✨');const savedBtn=$('editModal').querySelector('.btn:not(.ghost)');if(savedBtn){const oldLabel=savedBtn.textContent;savedBtn.textContent='已保存 ✓';setTimeout(()=>{savedBtn.textContent=oldLabel},1300)}};
  window.closeModal=function(){$('editModal').classList.remove('show');releaseUrls('editor');if(recorder&&recorder.state!=='inactive')stopRecording()};
  window.renderItems=async function(){
   const box=$('items');if(!box)return;const token=++itemRenderToken;releaseUrls('items');box.replaceChildren();
@@ -4109,15 +4109,15 @@ window.clearRecipientDelivery=function(){
     </div>
     <button type="button" class="btn" id="levelPageFinish" style="width:100%;margin-top:18px">完成关卡设置，查看作品　♡</button>`;
    card.querySelectorAll('.level-gate-option').forEach(el=>el.addEventListener('click',()=>setLevelGate(el.dataset.mode)));
-   document.getElementById('levelPageBack').onclick=()=>{if(!saveLevelPageFields())return;persist();go(2)};
+   document.getElementById('levelPageBack').onclick=()=>{if(!saveLevelPageFields())return;window.persistProject?.();toast('当前关卡设置已保存，正在返回上一步。');go(2)};
    document.getElementById('levelPageAdd').onclick=()=>{
      if(!saveLevelPageFields())return;
      const id=nextLevelId++;
      levels.push({id,name:'第'+(levels.length+1)+'关',price:9.9,hint:'',question:'',answer:'',gateMode:'paid'});
-     levelPageIndex=levels.length-1;activeLevel=id;persist();renderLevelPage();
-     document.getElementById('s3').scrollTo({top:0,behavior:'smooth'});
+     levelPageIndex=levels.length-1;activeLevel=id;window.persistProject?.();renderLevelPage();
+     document.getElementById('s3').scrollTo({top:0,behavior:'smooth'});toast('第 '+levels.length+' 关已创建，可以继续设置了 ♡');
    };
-   document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;persist();go(4)};
+   document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;window.persistProject?.();toast('关卡设置已保存，正在生成作品预览。');go(4)};
    const del=document.getElementById('deleteCurrentLevel');
    if(del)del.onclick=()=>{
      if(levels.length<=1)return;
@@ -4211,8 +4211,21 @@ window.clearRecipientDelivery=function(){
 #s3>.kicker,#s3>.title{flex-shrink:0}
 #s3 .builder-card{flex:0 0 auto!important;min-height:0}
 #s3 .level-page-actions{display:flex!important;gap:10px;margin:22px 0 8px!important;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--accent) 16%,transparent)}
-#s3 .level-page-actions .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px;font-size:13px}
+#s3 .level-page-actions .btn{
+  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+  height:44px!important;min-height:44px!important;padding:0 8px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;font-size:12px!important;line-height:1!important;
+  border-radius:14px!important;box-sizing:border-box!important;
+}
+#s3 #levelPageFinish{
+  width:100%!important;height:44px!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0 12px!important;font-size:13px!important;box-sizing:border-box!important;
+}
 #s3 #levelPageFinish{margin:14px 0 12px!important;max-width:100%}
+#s3 .level-page-actions .btn:active,#s3 #levelPageFinish:active{transform:scale(.985);filter:brightness(.98)}
+#s3 .level-page-actions .btn:disabled,#s3 #levelPageFinish:disabled{opacity:.6;cursor:wait}
 </style>
 
 </body></html>
