@@ -4,12 +4,23 @@
  */
 export function createHeartStudioCloud({ supabaseUrl, anonKey, fetchImpl = fetch, timeoutMs = 12000 }) {
   if (!supabaseUrl || !anonKey) throw new Error("Cloud service is not configured");
-  const base = supabaseUrl.replace(/\/$/, "") + "/functions/v1";
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) {
+    throw new TypeError("invalid_cloud_timeout");
+  }
+  let parsedUrl;
+  try { parsedUrl = new URL(supabaseUrl); } catch { throw new TypeError("invalid_cloud_url"); }
+  if (parsedUrl.protocol !== "https:" &&
+      !(parsedUrl.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(parsedUrl.hostname))) {
+    throw new TypeError("invalid_cloud_url");
+  }
+  const base = parsedUrl.origin + "/functions/v1";
 
   async function request(path, { method = "GET", body, signal } = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    if (signal) signal.addEventListener("abort", () => controller.abort(), { once: true });
+    const abortFromCaller = () => controller.abort(signal?.reason);
+    if (signal?.aborted) abortFromCaller();
+    else signal?.addEventListener("abort", abortFromCaller, { once: true });
     try {
       const response = await fetchImpl(base + "/" + path, {
         method,
@@ -28,6 +39,7 @@ export function createHeartStudioCloud({ supabaseUrl, anonKey, fetchImpl = fetch
       return data;
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", abortFromCaller);
     }
   }
 
