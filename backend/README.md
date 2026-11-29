@@ -48,3 +48,8 @@ supabase functions deploy manage-share
 
 ## 上线门槛
 先完成项目凭证配置与部署，再接入前端；完成跨设备真机验收、媒体上传、回应回传、撤销/过期、滥用防护后，才可对外称“跨设备分享已上线”。
+
+
+## 中国大陆无 VPN 网络探测
+
+使用 `tools/mainland-network-probe.html` 在中国大陆真实设备浏览器中运行。测试前关闭 VPN、代理、网络加速器和特殊 DNS；分别使用电信/联通/移动家庭宽带及 4G/5G 测试。报告只保存在本地，导出 JSON 后可汇总比较。探测器不写入项目数据，也不需要 service_role key。不要把 service_role key 输入页面。
