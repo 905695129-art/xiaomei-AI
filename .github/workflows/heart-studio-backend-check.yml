@@ -60,12 +60,15 @@ jobs:
         run: deno test --allow-env=HEART_STUDIO_ALLOWED_ORIGINS backend/supabase/functions/_shared/rate-limit_test.ts
       - name: Test media storage contract
         run: deno test backend/media/contract_test.ts
+      - name: Test strict OSS PostObject upload policy
+        run: deno test backend/media/oss-post-policy_test.ts
       - name: Test media upload service
         run: deno test backend/media/service_test.ts backend/media/supabase-repository_test.ts
       - name: Test durable media cleanup worker
         run: deno test backend/media/cleanup-worker_test.ts
       - name: Type-check media service, repositories and cleanup worker
         run: |
+          deno check backend/media/oss-post-policy.ts
           deno check backend/media/service.ts
           deno check backend/media/supabase-repository.ts
           deno check backend/media/cleanup-worker.ts
