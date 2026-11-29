@@ -23,7 +23,7 @@
 - 单文件上限：图片 12 MiB、音频 20 MiB、视频 80 MiB。
 - 单作品媒体总配额：200 MiB；同时限制媒体数量（建议 100 个）和分享总 JSON 体积。
 - MIME 白名单：JPEG/PNG/WebP；MP3/MP4 audio/Ogg/WebM/WAV；MP4/WebM/QuickTime video。拒绝 SVG、HTML、脚本和未知类型。
-- 服务器必须检查真实文件签名、大小和 SHA-256，不能信任浏览器的 `File.type`、扩展名或客户端 checksum。
+- 服务器必须从对象存储回读真实字节并检查大小、SHA-256、文件容器签名；不能信任浏览器的 `File.type`、扩展名或客户端 checksum。`contract.ts` 只识别容器，不会把 MP4/WebM/Ogg 容器误当成确定的音视频轨道类型。生产 finalize 必须再用可信媒体解析器检查实际轨道与声明 MIME/kind 一致；容器签名本身不足以证明视频文件里真的有视频轨道。
 - object key 使用服务端随机 ID（例如 `shares/{shareId}/{mediaId}`），禁止用户提供路径；bucket 私有，关闭公开列举。
 - 上传/下载 URL 有效期建议 5 分钟；限制方法、对象 key、Content-Type 和最大长度；不要把签名 URL 写入日志。
 - service-role/云访问密钥只在服务端密钥管理中；前端、APK、公开仓库都不得出现。
@@ -44,3 +44,11 @@
 
 ## 测试
 `contract_test.ts` 覆盖请求校验、大小/MIME 边界和常见媒体魔数。真实供应商 adapter 还必须增加签名 URL 权限、越权访问、过期、撤销、对象删除、配额竞争、断点失败/重试、内容与声明 MIME 不一致等集成测试。
+
+
+## 供应商官方能力核对（2026-11-29）
+- 阿里云 OSS 官方支持浏览器端直传：服务端签发 STS 临时凭证、PostObject Policy 或 PUT 预签名 URL；长期 AccessKey 留在服务端。浏览器跨域上传必须配置 Bucket CORS，且应限制到正式页面 Origin、PUT/POST 方法和必要响应头。
+- 阿里云官方说明，POST Policy 可约束对象前缀、有效期、上传大小和内容条件；简单单文件可用 PUT 预签名 URL，断点/分片上传应优先评估 STS/SDK。
+- 华为云 OBS 官方支持按 HTTP 方法生成短时临时授权 URL，可为 PUT 上传或 GET 下载签名；同样需要正确配置 CORS 并验证签名。
+- 供应商选择不能只看签名功能。还需用大陆电信/联通/移动网络实测 Bucket endpoint、API endpoint、TLS、CORS 预检、上传/下载和 CDN 域名。
+- 目前仅核对公开技术能力，没有创建 Bucket、云函数、数据库或 CDN，也没有报价确认或大陆网络实测。
