@@ -9,10 +9,10 @@
 - 直接匿名数据库访问已由 RLS 禁止；写入和读取经过 Edge Functions 校验。
 
 ## 部署前必须具备
-1. 创建一个 Supabase 项目并取得 Project URL、anon key、service-role key。
+1. 创建一个 Supabase 项目并取得 Project URL 与服务端 Secret API key（新格式优先）；旧项目仍可使用 legacy service-role key。
 2. 在受控终端登录 Supabase CLI 并链接项目。
 3. 执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql`、`202611290005_heart_studio_media.sql`、`202611290006_heart_studio_media_cleanup.sql`），并验证限流与媒体清理 RPC 可用。
-4. 将 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` 与 `HEART_STUDIO_ALLOWED_ORIGINS` 设置为 Edge Function secrets。`HEART_STUDIO_ALLOWED_ORIGINS` 必须是正式网页源站的精确 Origin 逗号分隔列表（例如 `https://your-domain.cn,https://www.your-domain.cn`），不要填写路径、尾部斜杠或 `*`。未配置时浏览器跨域访问默认不获授权。
+4. 将 `HEART_STUDIO_ALLOWED_ORIGINS` 与 `SUPABASE_URL` 配置好。Edge Functions 优先读取平台注入的 `SUPABASE_SECRET_KEYS` JSON 对象中的 `default` key；旧环境会回退读取 `SUPABASE_SERVICE_ROLE_KEY`。不要把服务端 Secret API key 放进自定义 `SUPABASE_*` secret（该前缀由平台保留），也不要把任何服务端密钥交给浏览器。`HEART_STUDIO_ALLOWED_ORIGINS` 必须是正式网页源站的精确 Origin 逗号分隔列表（例如 `https://your-domain.cn,https://www.your-domain.cn`），不要填写路径、尾部斜杠或 `*`。未配置时浏览器跨域访问默认不获授权。
 5. 部署四个 Edge Functions。
 6. 在正式域名上配置允许的 CORS 来源、隐私政策、删除/撤销流程和监控。
 7. 将 adapter 接入创建者保存/分享页，并把接收端从本地预演渲染改为读取 token 对应作品。
@@ -22,8 +22,8 @@
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase db push
-supabase secrets set SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+supabase secrets set HEART_STUDIO_ALLOWED_ORIGINS=https://your-domain.cn,https://www.your-domain.cn
+# SUPABASE_URL 和 SUPABASE_SECRET_KEYS 由 Supabase 平台注入；旧项目可继续使用平台注入的 SUPABASE_SERVICE_ROLE_KEY
 supabase functions deploy create-share
 supabase functions deploy get-share
 supabase functions deploy submit-response
