@@ -188,6 +188,18 @@ export class MediaService {
         objectKey: record.objectKey,
         expiresInSeconds: DOWNLOAD_TICKET_TTL_SECONDS,
       });
+
+      // Re-check authorization and media state after signing. If revocation or
+      // deletion raced with ticket creation, never disclose the newly minted URL.
+      const [stillReadable, stillReady] = await Promise.all([
+        this.repository.shareIsReadable(shareId),
+        this.repository.getReady(shareId, mediaId),
+      ]);
+      if (!stillReadable || !stillReady || stillReady.status !== "ready" ||
+        stillReady.objectKey !== record.objectKey) {
+        fail("share_unavailable");
+      }
+
       return {
         url,
         mime: record.mime,
