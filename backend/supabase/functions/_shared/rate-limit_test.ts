@@ -61,3 +61,19 @@ Deno.test("rate limiter fails closed when the database RPC is unavailable", asyn
   const result = await enforceRateLimits(supabase, req, [], "test-only-pepper-secret-with-at-least-32-bytes");
   if (!result || result.status !== 503) throw new Error("database failure must not disable rate limiting");
 });
+
+Deno.test("rate limit bucket digests are keyed and fail closed without a server secret", async () => {
+  const hashes: string[] = [];
+  const supabase = {
+    async rpc(_name: string, args: Record<string, unknown>) {
+      hashes.push(String(args.p_bucket_hash));
+      return { data: { allowed: true }, error: null };
+    },
+  };
+  const req = new Request("https://example.test", { headers: { "x-forwarded-for": "203.0.113.20" } });
+  await enforceRateLimits(supabase, req, [], "first-test-pepper-at-least-32-characters");
+  await enforceRateLimits(supabase, req, [], "second-test-pepper-at-least-32-characters");
+  if (hashes.length !== 2 || hashes[0] === hashes[1]) throw new Error("HMAC bucket digest did not depend on server secret");
+  const missingSecret = await enforceRateLimits(supabase, req, [], "");
+  if (!missingSecret || missingSecret.status !== 503) throw new Error("missing server secret must fail closed");
+});
