@@ -11,7 +11,7 @@
 ## 部署前必须具备
 1. 创建一个 Supabase 项目并取得 Project URL、anon key、service-role key。
 2. 在受控终端登录 Supabase CLI 并链接项目。
-3. 执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql` 与 `202611290005_heart_studio_media.sql`），并验证限流 RPC 可用。
+3. 执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql`、`202611290005_heart_studio_media.sql`、`202611290006_heart_studio_media_cleanup.sql`），并验证限流与媒体清理 RPC 可用。
 4. 将 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 设置为 Edge Function secrets。
 5. 部署四个 Edge Functions。
 6. 在正式域名上配置允许的 CORS 来源、隐私政策、删除/撤销流程和监控。
@@ -61,3 +61,11 @@ supabase functions deploy manage-share
 ## 中国大陆无 VPN 网络探测
 
 使用 `tools/mainland-network-probe.html` 在中国大陆真实设备浏览器中运行。测试前关闭 VPN、代理、网络加速器和特殊 DNS；分别使用电信/联通/移动家庭宽带及 4G/5G 测试。报告只保存在本地，导出 JSON 后可汇总比较。探测器不写入项目数据，也不需要 service_role key。不要把 service_role key 输入页面。
+
+
+## 媒体清理队列（代码已实现，尚未部署）
+- `202611290006_heart_studio_media_cleanup.sql` 增加过期 pending 上传回收、删除任务领取、完成确认和指数退避重试 RPC。
+- `media/cleanup-worker.ts` 与 `media/supabase-cleanup-repository.ts` 提供批次清理执行器和 Supabase RPC 适配器。
+- 分享撤销改为单个事务 RPC：先撤销分享，再将全部关联媒体标记 deleted 并入队，避免“分享已撤销但媒体永远未进入清理队列”。
+- 生产必须配置定时触发器或受控 Worker，每次调用 `runOnce(50)`；数据库领取租约为 5 分钟，失败后采用 1 分钟起、最高 1 小时的退避重试。
+- 当前 Worker 仅有可测试的执行器，不是已运行的常驻服务或已配置的定时任务。上线时还需加服务端入口、运行凭证、监控和失败告警。
