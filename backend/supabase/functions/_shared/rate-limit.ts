@@ -41,7 +41,7 @@ export async function enforceRateLimits(
   if (!pepper || pepper.length < 32) return json(req, { error: "rate_limit_unavailable" }, 503);
   const ip = clientIp(req);
   // Fail closed if the trusted edge address is missing.
-  if (!ip) return json({ error: "rate_limit_unavailable" }, 503);
+  if (!ip) return json(req, { error: "rate_limit_unavailable" }, 503);
 
   const checks = [
     { scope: "ip-global", identity: ip, limit: 120, windowSeconds: 60 },
