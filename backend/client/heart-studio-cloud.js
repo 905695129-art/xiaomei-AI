@@ -36,8 +36,7 @@ export function createHeartStudioCloud({ supabaseUrl, anonKey, fetchImpl = fetch
       return request("create-share", { method: "POST", body: { project, expiresAt: options.expiresAt } });
     },
     getShare(shareToken, options = {}) {
-      const query = new URLSearchParams({ token: shareToken });
-      return request("get-share?" + query.toString(), { signal: options.signal });
+      return request("get-share", { method: "POST", body: { token: shareToken }, signal: options.signal });
     },
     submitResponse(shareToken, response, options = {}) {
       return request("submit-response", { method: "POST", body: { shareToken, response }, signal: options.signal });
