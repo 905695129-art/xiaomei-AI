@@ -22,13 +22,13 @@ const pending: PendingMedia = {
 
 function setup(overrides: {
   authorized?: boolean; reserved?: PendingMedia | null; inspected?: VerifiedMediaFacts;
-  readable?: boolean; ready?: PendingMedia | null; putFails?: boolean; markReady?: boolean;
+  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean;
 } = {}) {
   const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, deleted: 0 };
   const repo: MediaRepository = {
     authorizeCreator: async () => overrides.authorized ?? true,
     reservePending: async () => { calls.reserved++; return overrides.reserved === undefined ? pending : overrides.reserved; },
-    getPending: async () => pending,
+    getPending: async () => overrides.pendingRecord ?? pending,
     markReady: async () => { calls.ready++; return overrides.markReady ?? true; },
     releasePending: async () => { calls.released++; },
     shareIsReadable: async () => overrides.readable ?? true,
@@ -97,4 +97,12 @@ Deno.test("download ticket requires readable share and ready media belonging to 
   const ticket = await ok.service.createDownloadTicket("share-1", "media-1");
   assertEquals(ticket.mime, "image/png");
   assertEquals(ticket.url, "https://signed.invalid/get");
+});
+
+Deno.test("finalize rejects expired tickets and database state races", async () => {
+  const expired = setup({ pendingRecord: { ...pending, uploadExpiresAt: "2028-01-01T00:00:00.000Z" } });
+  await assertRejects(() => expired.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "upload_ticket_expired");
+  assertEquals(expired.calls.inspected, 0);
+  const race = setup({ markReady: false });
+  await assertRejects(() => race.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_state_conflict");
 });
