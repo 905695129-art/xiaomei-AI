@@ -39,7 +39,7 @@ supabase functions deploy manage-share
 - `POST /functions/v1/manage-share`：`{ action: "responses" | "revoke", shareToken, creatorSecret }`。
 
 ## 媒体存储抽象已准备
-- `MEDIA_STORAGE_CONTRACT.md` 定义两阶段发布、私有对象存储、短时签名 URL、内容魔数校验、配额和撤销/过期清理流程。
+- `media/PROVIDER_ACCEPTANCE.md` 定义境内对象存储适配验收门槛，特别记录 OSS 预签名 PUT 无法强制 `content-length-range` 的限制；不能把上传后校验误当作上传前限额。
 - `media/contract.ts` 提供供应商中立的存储接口、媒体大小/MIME 限制与魔数识别；测试纳入 backend CI。
 - 已从 V148 APK HTML 核对本地媒体链路：IndexedDB `heartStudioV1Media/blobs` 保存 Blob，内容记录 `blobKey/name/mime/size`，备份导出才转换为 `mediaData`。因此跨设备发布必须把本地 blob 映射为云端 mediaId，不能传递本机 blobKey。
 
