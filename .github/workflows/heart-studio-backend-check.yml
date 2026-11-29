@@ -34,9 +34,11 @@ jobs:
       - name: Test media storage contract
         run: deno test backend/media/contract_test.ts
       - name: Test media upload service
-        run: deno test backend/media/service_test.ts
-      - name: Type-check media service
-        run: deno check backend/media/service.ts
+        run: deno test backend/media/service_test.ts backend/media/supabase-repository_test.ts
+      - name: Type-check media service and Supabase repository
+        run: |
+          deno check backend/media/service.ts
+          deno check backend/media/supabase-repository.ts
       - name: Type-check Edge Functions
         run: |
           deno check backend/supabase/functions/create-share/index.ts
