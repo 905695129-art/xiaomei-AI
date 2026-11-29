@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { handleOptions, json, sha256, validString } from "../_shared/http.ts";
 
