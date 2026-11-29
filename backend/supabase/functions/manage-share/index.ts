@@ -1,0 +1,33 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { handleOptions, json, sha256, validString } from "../_shared/http.ts";
+
+Deno.serve(async (req) => {
+  const options = handleOptions(req); if (options) return options;
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  try {
+    const body = await req.json();
+    if (!validString(body?.creatorSecret, 32, 128) || !validString(body?.shareToken, 32, 128)) return json({ error: "not_found" }, 404);
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: project, error } = await supabase.from("heart_studio_projects")
+      .select("id,creator_secret_hash").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
+    if (error) throw error;
+    if (!project || project.creator_secret_hash !== await sha256(body.creatorSecret)) return json({ error: "not_found" }, 404);
+
+    if (body.action === "revoke") {
+      const { error: revokeError } = await supabase.from("heart_studio_projects")
+        .update({ revoked_at: new Date().toISOString() }).eq("id", project.id);
+      if (revokeError) throw revokeError;
+      return json({ revoked: true });
+    }
+    if (body.action === "responses") {
+      const { data, error: responseError } = await supabase.from("heart_studio_responses")
+        .select("id,response_data,created_at").eq("project_id", project.id).order("created_at", { ascending: false }).limit(100);
+      if (responseError) throw responseError;
+      return json({ responses: data ?? [] });
+    }
+    return json({ error: "unsupported_action" }, 400);
+  } catch (error) {
+    console.error("manage-share failed", error);
+    return json({ error: "share_manage_failed" }, 500);
+  }
+});
