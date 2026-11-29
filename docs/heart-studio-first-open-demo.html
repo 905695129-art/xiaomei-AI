@@ -62,18 +62,57 @@
 <div class="modal" id="modal"><div class="sheet"><div class="handle"></div><div class="kicker">A PRIVATE MOMENT</div><h2>准备好打开了吗？</h2><p>你将解锁这一份专属内容。确认价格后继续，付款成功即可立即查看。是否打开由你决定。</p><div class="payline"><span id="payName">有句话，想亲口告诉你</span><strong id="payPrice">¥6.80</strong></div><button class="paybtn" id="confirm">模拟支付并揭晓</button><button class="cancel" id="cancel">暂时不打开</button><div class="fineprint">演示版本 · 不会发生真实扣款</div></div></div>
 <div class="toast" id="toast">这一份，已经为你打开。</div>
 <script>
-const $=id=>document.getElementById(id);let current=1;const opened={1:false,2:false,3:false};const details={1:["有句话，想亲口告诉你","¥6.80"],2:["那天拍下的照片","¥9.90"],3:["留给你的隐藏惊喜","¥12.80"]};
-function go(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$("stage"+id).classList.add("active");current=id;window.scrollTo({top:0,behavior:"smooth"});}
-function pay(id){current=id;$("payName").textContent=details[id][0];$("payPrice").textContent=details[id][1];$("modal").classList.add("show");}
-function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900);}
-$("enter").onclick=()=>go(1);
-$("unlock1").onclick=()=>opened[1]?toast("这一份已经解锁。"):pay(1);
-$("unlock2").onclick=()=>opened[2]?toast("这一组照片已经打开。"):pay(2);
-$("unlock3").onclick=()=>opened[3]?toast("惊喜已经揭晓。"):pay(3);
-$("next2").onclick=()=>go(2);
-$("cancel").onclick=()=>$("modal").classList.remove("show");
-$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
-$("confirm").onclick=()=>{const id=current;$("modal").classList.remove("show");opened[id]=true;const lock=$("lock"+id);if(lock)lock.classList.add("hidden");const photo=$("photo"+id);if(photo)photo.classList.add("open");$("reveal"+id).classList.add("show");if(id===3){$("wheel").classList.add("spin");setTimeout(()=>toast("惊喜揭晓 · 只属于你的这一刻"),1800);}else toast("解锁成功 · 内容正在为你揭晓");const btn=$("unlock"+id);btn.textContent="已解锁 ✓";btn.disabled=true;btn.style.opacity=".55";};
-$("audioPlay").onclick=()=>{const b=$("audioPlay"),s=$("audioStatus");if(b.textContent==="▶"){b.textContent="Ⅱ";s.textContent="试听播放中 · 00:12";}else{b.textContent="▶";s.textContent="免费试听片段 · 00:12";}};
+const el=id=>document.getElementById(id);
+let currentStage=1;
+const opened={1:false,2:false,3:false};
+const details={1:["有句话，想亲口告诉你","¥6.80"],2:["那天拍下的照片","¥9.90"],3:["留给你的隐藏惊喜","¥12.80"]};
+function go(n){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+ el("stage"+n).classList.add("active");
+ currentStage=n;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function openPayment(n){
+ currentStage=n;
+ el("payName").textContent=details[n][0];
+ el("payPrice").textContent=details[n][1];
+ el("modal").classList.add("show");
+}
+function closePayment(){el("modal").classList.remove("show");}
+function showToast(message){
+ el("toast").textContent=message;
+ el("toast").classList.add("show");
+ window.setTimeout(()=>el("toast").classList.remove("show"),1900);
+}
+el("enter").addEventListener("click",()=>go(1));
+el("unlock1").addEventListener("click",()=>opened[1]?showToast("这一份已经解锁。"):openPayment(1));
+el("unlock2").addEventListener("click",()=>opened[2]?showToast("这一组照片已经打开。"):openPayment(2));
+el("unlock3").addEventListener("click",()=>opened[3]?showToast("惊喜已经揭晓。"):openPayment(3));
+el("next2").addEventListener("click",()=>go(2));
+el("cancel").addEventListener("click",closePayment);
+el("modal").addEventListener("click",e=>{if(e.target===el("modal"))closePayment();});
+el("confirm").addEventListener("click",()=>{
+ const id=currentStage;
+ closePayment();
+ opened[id]=true;
+ const lock=el("lock"+id);
+ if(lock)lock.classList.add("hidden");
+ const photo=el("photo"+id);
+ if(photo)photo.classList.add("open");
+ el("reveal"+id).classList.add("show");
+ if(id===3){
+   el("wheel").classList.add("spin");
+   window.setTimeout(()=>showToast("惊喜揭晓 · 只属于你的这一刻"),1800);
+ }else showToast("解锁成功 · 内容正在为你揭晓");
+ const button=el("unlock"+id);
+ button.textContent="已解锁 ✓";
+ button.disabled=true;
+ button.style.opacity=".55";
+});
+el("audioPlay").addEventListener("click",()=>{
+ const button=el("audioPlay"),status=el("audioStatus");
+ if(button.textContent==="▶"){button.textContent="Ⅱ";status.textContent="试听播放中 · 00:12";}
+ else{button.textContent="▶";status.textContent="免费试听片段 · 00:12";}
+});
 </script>
 </body></html>
