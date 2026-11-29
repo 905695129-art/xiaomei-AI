@@ -56,7 +56,7 @@ export function buildOssPostPolicy(input: OssPostPolicyInput): OssPostPolicy {
 
   const conditions: unknown[] = [
     ["eq", "$key", input.objectKey],
-    ["eq", "$Content-Type", input.mime],
+    ["eq", "$content-type", input.mime],
     ["content-length-range", 1, input.maxBytes],
     ["eq", "$success_action_status", "204"],
   ];
