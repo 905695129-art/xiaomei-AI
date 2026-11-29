@@ -2,63 +2,39 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f5">
-<title>专属内容 · Heart Studio</title>
+<meta name="theme-color" content="#f4f5f4">
+<title>Private content</title>
 <style>
-:root{--bg:#f4f5f4;--paper:#fff;--ink:#171918;--muted:#858a86;--line:#e8ebe8;--green:#b9ed52;--green2:#a8df40;--r:25px}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}button{font:inherit;cursor:pointer}.page{width:min(100% - 28px,490px);margin:22px auto 50px}.top{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 3px 12px}.brand{font-size:15px;font-weight:900;letter-spacing:-.5px}.brand i{font-style:normal;display:inline-grid;place-items:center;width:23px;height:23px;border-radius:8px;background:var(--green);margin-right:6px}.more{border:0;background:transparent;font-size:21px;color:#656a66}.card{background:var(--paper);border:1px solid #e9ece9;border-radius:var(--r);overflow:hidden;box-shadow:0 12px 38px #1520180a}.hero{padding:12px 12px 0}.media{height:340px;border-radius:19px;position:relative;overflow:hidden;background:#dfe2dc;isolation:isolate}.stack{position:absolute;inset:0;overflow:hidden}.tile{position:absolute;overflow:hidden;border-radius:14px;box-shadow:0 7px 22px #0002;border:2px solid #fff;background:#c9cec5}.tile img{width:100%;height:100%;object-fit:cover;filter:blur(10px) brightness(.78);transform:scale(1.12)}.tile:nth-child(1){width:62%;height:83%;left:-4%;top:9%;transform:rotate(-12deg)}.tile:nth-child(2){width:61%;height:86%;left:25%;top:2%;transform:rotate(7deg);z-index:2}.tile:nth-child(3){width:54%;height:72%;right:-10%;top:15%;transform:rotate(16deg);z-index:1}.tile:nth-child(4){width:45%;height:48%;left:5%;bottom:-13%;transform:rotate(8deg);z-index:3}.tile:nth-child(5){width:45%;height:49%;right:1%;bottom:-14%;transform:rotate(-9deg);z-index:4}.tile:nth-child(6){width:36%;height:40%;left:37%;top:38%;transform:rotate(-2deg);z-index:5}.media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0002,transparent 35%,#0003);z-index:6;pointer-events:none}.count{position:absolute;z-index:8;left:13px;top:13px;background:#171918d9;color:#fff;border-radius:999px;padding:8px 11px;font-size:11px;font-weight:750;backdrop-filter:blur(8px)}.lockmark{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:#ffffffd9;font-size:22px;box-shadow:0 6px 25px #0002}.dots{position:absolute;z-index:8;bottom:13px;left:50%;transform:translateX(-50%);display:flex;gap:5px}.dots i{width:5px;height:5px;border-radius:50%;background:#ffffff8a}.dots i:first-child{width:17px;border-radius:8px;background:#fff}.details{padding:19px 18px 17px}.creator{display:flex;align-items:center;justify-content:space-between;gap:10px}.person{display:flex;align-items:center;gap:10px;min-width:0}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid #eee}.name{font-size:14px;font-weight:800}.handle{font-size:10px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}.tiny{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 10px;font-size:10px;font-weight:700;color:#555b56}.emoji{font-size:19px;margin:17px 0 8px;letter-spacing:3px}.caption{font-size:13px;line-height:1.65;color:#414642;margin:0}.date{font-size:10px;color:#a0a5a0;margin-top:10px}.divider{height:1px;background:var(--line);margin:17px 0 14px}.price-row{display:flex;justify-content:space-between;align-items:end;margin-bottom:13px}.price-label{font-size:10px;color:var(--muted);margin-bottom:5px}.price{font-size:27px;font-weight:900;letter-spacing:-1px}.bundle{font-size:10px;color:#777d78;text-align:right;line-height:1.6}.unlock{width:100%;height:54px;border:0;border-radius:13px;background:var(--green);font-size:14px;font-weight:900;color:#141813;transition:.15s}.unlock:active{transform:scale(.985);background:var(--green2)}.secure{text-align:center;font-size:10px;color:#a0a5a0;padding:12px 0 2px}.inside{margin-top:13px;padding:18px}.inside-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.inside-head b{font-size:13px}.inside-head span{font-size:10px;color:var(--muted)}.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.type{border:1px solid var(--line);border-radius:13px;padding:12px 8px;text-align:center;background:#fff}.type .ico{font-size:20px;margin-bottom:7px}.type b{display:block;font-size:11px}.type small{display:block;font-size:9px;color:var(--muted);margin-top:4px}.items{margin-top:13px;display:grid;gap:8px}.item{display:flex;align-items:center;gap:11px;padding:10px;border-radius:13px;background:#f7f8f6}.thumb{width:47px;height:47px;border-radius:10px;overflow:hidden;flex:none;background:#e6e9e3;display:grid;place-items:center;font-size:19px;position:relative}.thumb img{width:100%;height:100%;object-fit:cover;filter:blur(4px) brightness(.8);transform:scale(1.1)}.itemtxt{min-width:0;flex:1}.itemtxt b{font-size:11px;display:block}.itemtxt small{font-size:9px;color:var(--muted);display:block;margin-top:5px}.itemlock{font-size:12px;color:#999e99}.foot{text-align:center;color:#a1a6a1;font-size:9px;line-height:1.8;padding:19px 5px}.modalback{position:fixed;inset:0;background:#10141088;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:20}.modalback.show{display:flex}.modal{width:min(100%,470px);background:#fff;border-radius:24px;padding:22px;box-shadow:0 15px 60px #0003}.handlebar{width:38px;height:4px;background:#e2e5e1;border-radius:9px;margin:-8px auto 18px}.modal h2{font-size:20px;margin:0 0 7px;letter-spacing:-.5px}.modal p{font-size:11px;color:#777e78;line-height:1.7;margin:0 0 17px}.payamount{background:#f5f7f3;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.payamount span{font-size:11px;color:#737a73}.payamount b{font-size:22px}.paymethods{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}.method{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:11px;font-weight:750}.method.selected{border:1.5px solid #83b82e;background:#f6fbeD}.paygo{width:100%;height:50px;border:0;border-radius:12px;background:var(--green);font-weight:900}.notice{font-size:9px;color:#9a9f99;text-align:center;margin-top:12px}.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,15px);opacity:0;background:#171918;color:white;border-radius:999px;padding:11px 16px;font-size:11px;z-index:30;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:700px){.page{margin-top:35px}.media{height:390px}.modalback{align-items:center}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f3f4f3;color:#171918;font-family:Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}.page{width:min(100% - 28px,440px);margin:24px auto 40px}.card{background:#fff;border-radius:23px;padding:12px;box-shadow:0 5px 25px #1520180a}.preview{height:390px;border-radius:16px;position:relative;overflow:hidden;background:#d5d8d2}.photos{position:absolute;inset:-18px;display:grid;grid-template-columns:1fr 1fr;gap:5px;transform:rotate(-5deg) scale(1.12)}.photos img{width:100%;height:100%;min-height:200px;object-fit:cover;filter:blur(17px) brightness(.75);transform:scale(1.12)}.photos img:nth-child(2){transform:scale(1.2);filter:blur(19px) brightness(.7)}.photos img:nth-child(3){transform:scale(1.2);filter:blur(18px) brightness(.72)}.photos img:nth-child(4){transform:scale(1.15);filter:blur(17px) brightness(.7)}.preview:after{content:"";position:absolute;inset:0;background:#00000012}.count{position:absolute;z-index:2;top:13px;left:13px;background:#191b1bdc;color:#fff;border-radius:30px;padding:7px 10px;font-size:11px;font-weight:700}.lock{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:#ffffffdc;display:grid;place-items:center;font-size:22px}.content{padding:17px 8px 4px}.creator{display:flex;align-items:center;justify-content:space-between}.identity{display:flex;align-items:center;gap:9px}.avatar{width:39px;height:39px;border-radius:50%;object-fit:cover}.name{font-size:13px;font-weight:700}.handle{font-size:10px;color:#929792;margin-top:3px}.links{display:flex;gap:7px}.links button{border:1px solid #e8eae8;background:#fff;border-radius:20px;padding:7px 10px;font-size:10px;font-weight:600;color:#292d29}.emoji{font-size:19px;letter-spacing:2px;margin:17px 0 8px}.date{font-size:10px;color:#a0a5a0;margin-top:9px}.price{font-size:27px;font-weight:800;letter-spacing:-.7px;margin:19px 0 13px}.unlock{height:53px;width:100%;border:0;border-radius:11px;background:#b8ed50;color:#101510;font-size:14px;font-weight:800}.fee{text-align:center;font-size:10px;color:#a0a5a0;padding:13px 0 5px}.modal-bg{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;padding:14px}.modal-bg.show{display:flex}.modal{width:min(100%,420px);background:#fff;border-radius:22px;padding:22px}.modal h3{font-size:18px;margin:0 0 8px}.modal p{font-size:11px;color:#777;margin:0 0 17px;line-height:1.6}.methods{display:flex;gap:9px;margin-bottom:12px}.methods button{flex:1;padding:12px;border:1px solid #e7e9e7;border-radius:10px;background:#fff;font-size:12px}.methods button.active{border-color:#8fc63c;background:#f6fbeF}.confirm{width:100%;height:49px;border:0;border-radius:10px;background:#b8ed50;font-weight:800}.hint{text-align:center;color:#9a9f9a;font-size:9px;margin-top:11px}@media(min-width:600px){.page{margin-top:34px}.preview{height:420px}.modal-bg{align-items:center}}
 </style>
 </head>
 <body>
 <main class="page">
- <header class="top"><div class="brand"><i>♡</i>heart studio</div><button class="more" aria-label="更多">···</button></header>
  <article class="card">
-  <div class="hero">
-   <div class="media" aria-label="模糊的照片和视频预览">
-    <div class="stack">
-     <div class="tile"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600" alt=""></div>
-     <div class="tile"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600" alt=""></div>
-     <div class="tile"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600" alt=""></div>
-     <div class="tile"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600" alt=""></div>
-     <div class="tile"><img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=600" alt=""></div>
-     <div class="tile"><img src="https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=600" alt=""></div>
-    </div>
-    <div class="count">▧ &nbsp;18 个内容</div><div class="lockmark">⌑</div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="preview">
+   <div class="photos">
+    <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=700" alt="">
+    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700" alt="">
+    <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700" alt="">
+    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700" alt="">
    </div>
+   <span class="count">18 items</span><span class="lock">♙</span>
   </div>
-  <div class="details">
+  <div class="content">
    <div class="creator">
-    <div class="person"><img class="avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120" alt="创作者头像"><div><div class="name">Mia</div><div class="handle">@mia · 专属分享</div></div></div>
-    <div class="actions"><button class="tiny" onclick="toast('这是创作者的专属内容页')">♡ 收藏</button></div>
+    <div class="identity"><img class="avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120" alt=""><div><div class="name">Mia</div><div class="handle">@mia</div></div></div>
+    <div class="links"><button onclick="tip()">Tips</button><button onclick="message()">Text me</button></div>
    </div>
-   <div class="emoji">✨ 🤍 🌙</div>
-   <p class="caption">给你准备了一份小小的惊喜。里面有最近拍的照片、几段视频，还有几段只想让你听到的语音。希望你会喜欢。</p>
-   <div class="date">NOV 29, 2026</div>
-   <div class="divider"></div>
-   <div class="price-row"><div><div class="price-label">一次解锁全部内容</div><div class="price">¥ 19.90</div></div><div class="bundle">18 项专属内容<br>解锁后永久查看*</div></div>
-   <button class="unlock" onclick="openPay()">解锁全部内容&nbsp; ↗</button>
-   <div class="secure">安全支付 · 单次购买 · 不自动续费</div>
+   <div class="emoji">🥰 ✨</div>
+   <div class="date">Nov 29, 2026</div>
+   <div class="price">Unlock for ¥19.90</div>
+   <button class="unlock" onclick="openPay()">Unlock</button>
+   <div class="fee">One-time payment · No subscription</div>
   </div>
  </article>
- <section class="card inside">
-  <div class="inside-head"><b>这份内容包含</b><span>18 ITEMS</span></div>
-  <div class="types">
-   <div class="type"><div class="ico">▧</div><b>照片</b><small>12 张</small></div>
-   <div class="type"><div class="ico">▶</div><b>视频</b><small>3 段 · 2:46</small></div>
-   <div class="type"><div class="ico">♫</div><b>语音</b><small>3 段 · 4:18</small></div>
-  </div>
-  <div class="items">
-   <div class="item"><div class="thumb"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150" alt=""></div><div class="itemtxt"><b>最近拍的一组照片</b><small>照片合集 · 12 张</small></div><div class="itemlock">⌑</div></div>
-   <div class="item"><div class="thumb">▶</div><div class="itemtxt"><b>今天的几个小片段</b><small>视频 · 3 段</small></div><div class="itemlock">⌑</div></div>
-   <div class="item"><div class="thumb">♫</div><div class="itemtxt"><b>想对你说的几句话</b><small>语音 · 3 段</small></div><div class="itemlock">⌑</div></div>
-  </div>
- </section>
- <footer class="foot">内容由创作者本人提供 · 请尊重创作者的版权与分享边界<br>*解锁期限及可访问方式以正式产品规则为准</footer>
 </main>
-<div class="modalback" id="payback" onclick="outside(event)"><section class="modal"><div class="handlebar"></div><h2>解锁 Mia 的专属内容</h2><p>付款后即可查看这份内容中的 12 张照片、3 段视频和 3 段语音。</p><div class="payamount"><span>一次性解锁 · 18 项内容</span><b>¥ 19.90</b></div><div class="paymethods"><button class="method selected" onclick="choose(this)">微信支付</button><button class="method" onclick="choose(this)">支付宝</button></div><button class="paygo" onclick="demoPay()">确认解锁 · ¥19.90</button><div class="notice">当前为交互预览，支付接口尚未接通，不会产生真实扣款。</div></section></div>
-<div class="toast" id="toast"></div>
+<div class="modal-bg" id="pay" onclick="outside(event)"><section class="modal"><h3>Unlock this content</h3><p>18 private items · Photos, videos and voice messages</p><div class="methods"><button class="active" onclick="pick(this)">微信支付</button><button onclick="pick(this)">支付宝</button></div><button class="confirm" onclick="demo()">Unlock for ¥19.90</button><div class="hint">预览演示：支付接口尚未接通，不会产生真实扣款。</div></section></div>
 <script>
-function openPay(){document.getElementById('payback').classList.add('show')}function outside(e){if(e.target.id==='payback')document.getElementById('payback').classList.remove('show')}function choose(b){document.querySelectorAll('.method').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}function demoPay(){document.getElementById('payback').classList.remove('show');toast('这是演示页面，真实支付尚未接入')}function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2100)}
+function openPay(){document.getElementById('pay').classList.add('show')}function outside(e){if(e.target.id==='pay')document.getElementById('pay').classList.remove('show')}function pick(b){document.querySelectorAll('.methods button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}function demo(){document.getElementById('pay').classList.remove('show');alert('这是预览页面，真实支付尚未接入。')}function tip(){alert('Tips 功能预览')}function message(){alert('Text me 功能预览')}
 </script>
 </body></html>
