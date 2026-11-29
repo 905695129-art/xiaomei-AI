@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     const limited = await enforceRateLimits(supabase, req, [
       { scope: "manage-share-ip", identity: "$ip", limit: 20, windowSeconds: 60 },
       { scope: "manage-share-secret", identity: body.creatorSecret, limit: 20, windowSeconds: 60 },
-    ]);
+    ], Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     if (limited) return limited;
     const { data: project, error } = await supabase.from("heart_studio_projects")
       .select("id,creator_secret_hash").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
