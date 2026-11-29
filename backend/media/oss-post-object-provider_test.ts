@@ -1,5 +1,5 @@
 /// <reference lib="deno.ns" />
-import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assertEquals, assertRejects, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { OssPostObjectProvider } from "./oss-post-object-provider.ts";
 import type { VerifiedMediaFacts } from "./service.ts";
 
@@ -71,7 +71,7 @@ Deno.test("OSS provider enforces short upload and download ticket lifetimes", as
     objectKey:"heart-studio/private/0123456789abcdef",mime:"image/png",
     maxBytes:100,expiresInSeconds:301,
   }), TypeError, "invalid_upload_ticket_ttl");
-  await assertRejects(() => provider.createGetTicket({
+  assertThrows(() => provider.createGetTicket({
     objectKey:"k",expiresInSeconds:61,
   }), TypeError, "invalid_download_ticket_ttl");
 });
