@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heart Studio｜中国大陆无 VPN 网络检测</title>
+<style>
+:root{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#302b35;background:#fff8fb}
+*{box-sizing:border-box}body{margin:0;padding:22px 14px 48px}.wrap{max-width:760px;margin:auto}
+h1{font-size:24px;margin:0 0 8px}.sub{color:#746b77;line-height:1.6;margin:0 0 20px}
+.card{background:#fff;border:1px solid #f0dce8;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #6c31500b}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #e5d7e0;border-radius:10px;font:inherit;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+button{border:0;border-radius:12px;background:#d84f91;color:white;padding:13px 18px;font-size:15px;font-weight:700;width:100%;margin-top:14px}
+button:disabled{opacity:.55}.muted{font-size:12px;color:#827985;line-height:1.55}
+.check{display:flex;align-items:flex-start;gap:9px;font-weight:500}.check input{width:auto;margin-top:4px}
+.result{padding:12px;border-radius:10px;background:#faf6f9;margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+.ok{border-left:4px solid #2b9b69}.bad{border-left:4px solid #d44c63}.warn{border-left:4px solid #d69b2c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Heart Studio｜中国大陆无 VPN 网络检测</h1>
+<p class="sub">用于测量中国大陆普通家庭 Wi-Fi 和手机网络能否直接连接候选后端。检测不会创建项目、写入数据库或上传用户作品；结果只保存在当前浏览器，点击导出后才会下载报告。</p>
+<section class="card">
+<div class="row">
+<div><label for="city">城市/地区（不填详细地址）</label><input id="city" placeholder="例如：杭州"></div>
+<div><label for="isp">运营商</label><select id="isp"><option value="">请选择</option><option>中国电信</option><option>中国联通</option><option>中国移动</option><option>其他/不清楚</option></select></div>
+<div><label for="network">网络类型</label><select id="network"><option>家庭宽带 Wi-Fi</option><option>手机 4G</option><option>手机 5G</option><option>公共 Wi-Fi</option></select></div>
+<div><label for="rounds">每项重复次数</label><select id="rounds"><option>3</option><option>5</option></select></div>
+</div>
+<label for="url">候选 Supabase Project URL</label><input id="url" placeholder="https://你的项目编号.supabase.co" autocomplete="off" spellcheck="false">
+<label for="anon">Supabase anon / publishable key（可选）</label><input id="anon" placeholder="只可填写公开 anon/publishable key；绝不能填写 service_role key" autocomplete="off" spellcheck="false">
+<label class="check"><input id="vpn" type="checkbox">我确认已关闭 VPN、代理、网络加速器和特殊 DNS，并使用当前网络直接测试。</label>
+<p class="muted">公开 anon key 仅用于请求头，不会上传到任何报告或保存到浏览器。不要粘贴 service_role、数据库密码或其他秘密密钥。</p>
+<button id="run">开始检测</button>
+</section>
+<section class="card"><strong>检测结果</strong><div id="status" class="muted">尚未开始。</div><div id="results"></div><button id="export" disabled>导出检测报告 JSON</button></section>
+<section class="card muted"><strong>如何判读</strong><br>HTTP 200/400/401/403/404 都说明该次 HTTP 链路已连通（具体含义会在结果中标明）；DNS、TLS、连接超时或浏览器网络错误属于连接失败或浏览器 CORS 阻断，需要结合错误复测。函数未部署会显示“网络已通，但函数未部署/路径不存在”。此检测不是正式生产验收，也不能代替多城市、多运营商的端到端分享测试。</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let report=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function median(a){const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]}
+async function probe(name,url,init,rounds){
+ const samples=[];const outcomes=[];let last="";
+ for(let i=0;i<rounds;i++){
+  const start=performance.now();
+  try{
+   const res=await fetch(url,{...init,cache:"no-store"});
+   const ms=Math.round(performance.now()-start);
+   samples.push(ms);
+   let meaning="HTTP 已连通";
+   if(res.status===404)meaning="HTTP 已连通；资源/函数不存在或 token 无效";
+   else if(res.status===401||res.status===403)meaning="HTTP 已连通；鉴权/权限响应";
+   else if(res.status>=500)meaning="HTTP 已连通；服务端错误";
+   outcomes.push({ok:true,status:res.status,ms,meaning});
+   last=meaning;
+  }catch(e){outcomes.push({ok:false,error:String(e),ms:Math.round(performance.now()-start)});last="连接失败或浏览器 CORS 阻断";}
+  if(i<rounds-1)await sleep(300);
+ }
+ return {name,successes:samples.length,total:rounds,medianMs:samples.length?median(samples):null,maxMs:samples.length?Math.max(...samples):null,outcomes,summary:samples.length===rounds?"全部请求获得 HTTP 响应":samples.length?"部分请求获得 HTTP 响应":"全部请求失败",last};
+}
+$("run").onclick=async()=>{
+ const base=$("url").value.trim().replace(/\/$/,"");
+ if(!base||!/^https:\/\/[a-zA-Z0-9.-]+$/.test(base)){alert("请填写有效的 HTTPS Supabase Project URL。");return}
+ if(!$("vpn").checked){alert("请先确认 VPN、代理、加速器和特殊 DNS 已关闭。");return}
+ const rounds=Number($("rounds").value),key=$("anon").value.trim();
+ $("run").disabled=true;$("export").disabled=true;$("results").innerHTML="";$("status").textContent="检测中，请保持页面打开……";
+ const headers=key?{apikey:key,Authorization:"Bearer "+key}:{};
+ const tests=[
+  ["Supabase Auth HTTPS/DNS",base+"/auth/v1/health",{method:"GET",headers}],
+  ["Supabase REST HTTPS/DNS",base+"/rest/v1/",{method:"GET",headers}],
+  ["分享 Edge Function（POST，模拟无效 token）",base+"/functions/v1/get-share",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({token:"mainland-network-probe-invalid-token"})}],
+  ["Storage API HTTPS/DNS",base+"/storage/v1/",{method:"GET",headers}]
+ ];
+ const results=[];
+ for(const [name,url,init] of tests){const r=await probe(name,url,init,rounds);results.push(r);renderOne(r)}
+ report={product:"Heart Studio Mainland Network Probe",testedAt:new Date().toISOString(),city:$("city").value.trim()||null,isp:$("isp").value||null,network:$("network").value,vpnProxyAndSpecialDnsDisabled:true,rounds,projectHost:new URL(base).host,anonKeyProvided:!!key,results,notes:"No project data was written. HTTP responses indicate transport connectivity; endpoint status must be interpreted separately."};
+ $("status").textContent="检测结束。请导出报告，并与其他城市/运营商结果对比。";$("export").disabled=false;$("run").disabled=false;
+};
+function renderOne(r){
+ const ok=r.successes===r.total,partial=r.successes>0;
+ const div=document.createElement("div");div.className="result "+(ok?"ok":partial?"warn":"bad");
+ div.innerHTML="<strong>"+escapeHtml(r.name)+"</strong><br>"+escapeHtml(r.summary)+" · 成功响应 "+r.successes+"/"+r.total+" · 中位 "+(r.medianMs===null?"—":r.medianMs+" ms")+"<br>"+r.outcomes.map(x=>x.ok?"HTTP "+x.status+" · "+x.ms+" ms · "+escapeHtml(x.meaning):"失败 · "+escapeHtml(x.error)).join("<br>");
+ $("results").appendChild(div)
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("export").onclick=()=>{
+ if(!report)return;
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="heart-studio-mainland-network-"+Date.now()+".json";a.click();URL.revokeObjectURL(a.href)
+};
+</script></body></html>
