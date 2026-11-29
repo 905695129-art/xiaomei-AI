@@ -45,7 +45,7 @@ export interface MediaRepository {
 }
 
 export interface MediaObjectProvider {
-  createPutTicket(input: {
+  createUploadAuthorization(input: {
     objectKey: string;
     mime: string;
     maxBytes: number;
@@ -100,7 +100,7 @@ export class MediaService {
     if (!record) fail("media_quota_exceeded");
 
     try {
-      const signed = await this.provider.createPutTicket({
+      const signed = await this.provider.createUploadAuthorization({
         objectKey: record.objectKey,
         mime: record.mime,
         maxBytes: record.size,
