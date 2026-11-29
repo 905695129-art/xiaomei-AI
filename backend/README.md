@@ -38,6 +38,11 @@ supabase functions deploy manage-share
 - `POST /functions/v1/submit-response`：`{ shareToken, response }`，接收者提交回应。
 - `POST /functions/v1/manage-share`：`{ action: "responses" | "revoke", shareToken, creatorSecret }`。
 
+## 媒体存储抽象已准备
+- `MEDIA_STORAGE_CONTRACT.md` 定义两阶段发布、私有对象存储、短时签名 URL、内容魔数校验、配额和撤销/过期清理流程。
+- `media/contract.ts` 提供供应商中立的存储接口、媒体大小/MIME 限制与魔数识别；测试纳入 backend CI。
+- 已从 V148 APK HTML 核对本地媒体链路：IndexedDB `heartStudioV1Media/blobs` 保存 Blob，内容记录 `blobKey/name/mime/size`，备份导出才转换为 `mediaData`。因此跨设备发布必须把本地 blob 映射为云端 mediaId，不能传递本机 blobKey。
+
 ## 当前明确未完成
 - 没有 Supabase 项目凭证，尚未部署到真实云端。
 - V148 HTML 尚未接入此 adapter，原来的邀请文案仍不是可跨设备访问的分享链接。
