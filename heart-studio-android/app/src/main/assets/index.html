@@ -764,7 +764,8 @@ function renderRecipientChapterModal(){
  if(recipientStep===3){
   const tries=recipientAttempts[l.id]||0,hasQuestion=!!(l.question&&l.answer),exhausted=tries>=3;
   const quiz=hasQuestion?`<section class="recipient-question-card"><small>答对即可免费解锁 · 最多 3 次</small><h3>${escapeHtml(l.question)}</h3><div class="recipient-attempts"><i class="${tries>0?'used':''}"></i><i class="${tries>1?'used':''}"></i><i class="${tries>2?'used':''}"></i></div><input id="recipientModalAnswer" class="recipient-answer-input" maxlength="80" placeholder="在这里输入你的答案" ${exhausted?'disabled':''}><button class="btn recipient-answer-button" onclick="submitRecipientModalAnswer()" ${exhausted?'disabled':''}>${exhausted?'答题机会已用完':'提交答案，免费解锁'}</button><p class="recipient-answer-feedback" id="recipientModalFeedback">${exhausted?'三次机会已用完，你仍可直接付费解锁。':'还剩 '+(3-tries)+' 次机会。'}</p></section>`:'<p class="recipient-modal-disclaimer">创建者尚未设置本关答题问题。</p>';
-  const qr=payData?  body=`
+  const qr=payData?`<section class="recipient-modal-qr-card"><div class="recipient-modal-section-label">专属解锁二维码</div><img class="recipient-payment-qr" src="${payData}" alt="创建者上传的收款二维码"><p class="recipient-modal-qr-tip">长按保存二维码，或使用另一台手机扫码。请核对收款方与金额。</p></section>`:`<section class="recipient-modal-qr-card recipient-modal-qr-empty"><div class="recipient-modal-qr-empty-icon">♡</div><b>还没有设置收款二维码</b><p>创建者还没有上传收款码，可以联系对方补充后再解锁。</p></section>`;
+  body=`
    <div class="recipient-modal-hero">
     <span class="recipient-modal-theme-pill">${themeName} · 第 ${recipientLevelIndex+1} 关</span>
     <div class="recipient-modal-lock">♡</div>
