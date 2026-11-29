@@ -82,6 +82,17 @@ export async function readJson(req: Request, maxBytes: number): Promise<any> {
   }
 }
 
+
+/** Compare fixed-size secret digests without content-dependent early exit. */
+export function constantTimeEqual(left: string, right: string): boolean {
+  const a = new TextEncoder().encode(left);
+  const b = new TextEncoder().encode(right);
+  const length = Math.max(a.length, b.length);
+  let mismatch = a.length ^ b.length;
+  for (let i = 0; i < length; i++) mismatch |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return mismatch === 0;
+}
+
 export async function sha256(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
