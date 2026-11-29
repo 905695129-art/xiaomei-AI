@@ -11,7 +11,7 @@ function clientIp(req: Request): string | null {
   // Supabase's edge gateway supplies the forwarded client address.
   // Only a keyed HMAC digest is persisted; the address itself is never stored.
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const candidate = forwarded || req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim();
+  const candidate = forwarded;
   if (!candidate || candidate.length > 64 || !/^[0-9a-fA-F:.]+$/.test(candidate)) return null;
   return candidate.toLowerCase();
 }
