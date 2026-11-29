@@ -66,4 +66,4 @@ revoke all on function public.consume_heart_studio_rate_limit(text, integer, int
 grant execute on function public.consume_heart_studio_rate_limit(text, integer, integer) to service_role;
 
 comment on table public.heart_studio_rate_limits is
-  'Atomic fixed-window rate-limit buckets. Keys are SHA-256 hashes; raw client identifiers are not stored.';
+  'Atomic fixed-window rate-limit buckets. Keys are keyed HMAC-SHA-256 digests; raw client identifiers are not stored.';
