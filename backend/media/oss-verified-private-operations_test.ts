@@ -29,7 +29,7 @@ Deno.test("verified OSS operations hash bytes read back and inspect media", asyn
   const {ops,calls}=create();
   const facts=await ops.inspectObject(key);
   assertEquals(facts.size,png.length);
-  assertEquals(facts.sha256,"a7f7f4e9b6f1d7d0b6e4f9b9c0e8c9f0b1a5b9c6e7d8f9a0b1c2d3e4f5a6b7c8".length===64 ? facts.sha256 : facts.sha256);
+  assertEquals(facts.sha256,"4353a1de7e0dcc4e87350e22d5c9ee9f3e70e8ce9c31533ec991bee8870c4814");
   assertEquals(Array.from(facts.prefix),Array.from(png));
   assertEquals(calls,{head:1,get:1,sign:0,remove:0,inspect:1});
 });
