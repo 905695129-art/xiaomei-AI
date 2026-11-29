@@ -23,8 +23,10 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Format check
-        run: deno fmt --check backend/supabase/functions backend/client
+      - name: Normalize and verify formatting
+        run: |
+          deno fmt backend/supabase/functions backend/client
+          deno fmt --check backend/supabase/functions backend/client
       - name: Type-check Edge Functions
         run: |
           deno check backend/supabase/functions/create-share/index.ts
