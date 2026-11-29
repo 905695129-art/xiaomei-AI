@@ -1,4 +1,4 @@
-import { sha256, json } from "./http.ts";
+import { json } from "./http.ts";
 
 type RateBucket = {
   scope: string;
@@ -20,15 +20,16 @@ export async function enforceRateLimits(
   supabase: { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> },
   req: Request,
   buckets: RateBucket[],
+  pepper: string,
 ): Promise<Response | null> {
-  const ip = clientIp(req);
+  if (!pepper || pepper.length < 32) return json({ error: "rate_limit_unavailable" }, 503);\n  const ip = clientIp(req);
   // Fail closed: if the trusted edge address is missing, do not silently run
   // public write/read endpoints without a limiter.
   if (!ip) return json({ error: "rate_limit_unavailable" }, 503);
 
   const checks = [{ scope: "ip-global", identity: ip, limit: 120, windowSeconds: 60 }, ...buckets.map((bucket) => ({ ...bucket, identity: bucket.identity === "$ip" ? ip : bucket.identity }))];
   for (const bucket of checks) {
-    const bucketHash = await sha256(`heart-studio:v1:${bucket.scope}:${bucket.identity}`);
+    const key = await crypto.subtle.importKey(\n      "raw",\n      new TextEncoder().encode(pepper),\n      { name: "HMAC", hash: "SHA-256" },\n      false,\n      ["sign"],\n    );\n    const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`heart-studio:v1:${bucket.scope}:${bucket.identity}`));\n    const bucketHash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
     const { data, error } = await supabase.rpc("consume_heart_studio_rate_limit", {
       p_bucket_hash: bucketHash,
       p_limit: bucket.limit,
