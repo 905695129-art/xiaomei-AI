@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const ipLimited = await enforceRateLimits(supabase, req, [
     { scope: "submit-response-ip", identity: "$ip", limit: 10, windowSeconds: 60 },
-  ]);
+  ], Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   if (ipLimited) return ipLimited;
   try {
     const body = await readJson(req, 24_000) as Record<string, unknown>;
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     if (bytes > 20_000) return json({ error: "response_too_large" }, 413);
     const tokenLimited = await enforceRateLimits(supabase, req, [
       { scope: "submit-response-share", identity: body.shareToken, limit: 20, windowSeconds: 60 },
-    ]);
+    ], Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     if (tokenLimited) return tokenLimited;
     const { data: project, error: lookupError } = await supabase.from("heart_studio_projects")
       .select("id,expires_at,revoked_at").eq("share_token_hash", await sha256(body.shareToken)).maybeSingle();
