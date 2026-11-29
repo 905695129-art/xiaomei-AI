@@ -12,6 +12,7 @@ Deno.serve(async (req) => {
     .eq("share_token_hash", await sha256(token)).maybeSingle();
   if (error) return json({ error: "share_lookup_failed" }, 500);
   if (!data || data.revoked_at || (data.expires_at && new Date(data.expires_at).getTime() <= Date.now())) return json({ error: "not_found" }, 404);
-  await supabase.from("heart_studio_projects").update({ view_count: undefined, updated_at: new Date().toISOString() }).eq("id", data.id);
+  const { error: countError } = await supabase.rpc("increment_heart_studio_view_count", { project_uuid: data.id });
+  if (countError) console.warn("view count update skipped", countError.message);
   return json({ project: data.project_data });
 });
