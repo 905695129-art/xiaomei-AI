@@ -17,7 +17,7 @@ function clientIp(req: Request): string | null {
 }
 
 export async function enforceRateLimits(
-  supabase: { rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> },
+  supabase: { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> },
   req: Request,
   buckets: RateBucket[],
 ): Promise<Response | null> {
