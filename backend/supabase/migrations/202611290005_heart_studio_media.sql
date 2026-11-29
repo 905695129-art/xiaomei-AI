@@ -160,7 +160,7 @@ returns boolean
 language plpgsql
 security invoker
 set search_path = public, pg_temp
-as $
+as $function$
 declare
   v_updated boolean := false;
 begin
@@ -170,7 +170,7 @@ begin
   v_updated := found;
   return v_updated;
 end;
-$;
+$function$;
 
 revoke all on function public.mark_heart_studio_media_deleted(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.reserve_heart_studio_media(uuid, text, text, bigint, text) to service_role;
