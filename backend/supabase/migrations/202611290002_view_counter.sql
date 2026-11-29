@@ -1,7 +1,7 @@
 create or replace function public.increment_heart_studio_view_count(project_uuid uuid)
 returns void
 language sql
-security definer
+security invoker
 set search_path = public
 as $$
   update public.heart_studio_projects
