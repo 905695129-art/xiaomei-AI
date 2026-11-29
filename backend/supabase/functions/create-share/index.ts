@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const limited = await enforceRateLimits(supabase, req, [
     { scope: "create-share-ip", identity: "$ip", limit: 5, windowSeconds: 600 },
-  ]);
+  ], Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   if (limited) return limited;
   try {
     const body = await readJson(req, MAX_PROJECT_BYTES + 64_000);
