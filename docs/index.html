@@ -4206,10 +4206,23 @@ window.clearRecipientDelivery=function(){
    };
    document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;window.persistProject?.();if(levels.some(x=>Number(x.price)>0)){window.renderLevelPaymentStep()}else{toast('关卡设置已保存，正在生成作品预览。');go(4)}};
    const del=document.getElementById('deleteCurrentLevel');
-   if(del)del.onclick=()=>{
+   if(del)del.onclick=async()=>{
      if(levels.length<=1)return;
-     const id=l.id;levels=levels.filter(x=>x.id!==id);items=items.filter(x=>x.levelId!==id);
-     levelPageIndex=Math.min(levelPageIndex,levels.length-1);activeLevel=levels[levelPageIndex].id;renderLevelPage();
+     if(!confirm('删除这一关后，其中添加的文字、照片、语音和视频也会一起删除。确定继续吗？'))return;
+     const id=l.id;
+     const removedItems=items.filter(x=>String(x.levelId)===String(id));
+     levels=levels.filter(x=>String(x.id)!==String(id));
+     items=items.filter(x=>String(x.levelId)!==String(id));
+     levelPageIndex=Math.min(levelPageIndex,levels.length-1);
+     activeLevel=levels[levelPageIndex].id;
+     window.persistProject?.();
+     renderLevelPage();
+     for(const item of removedItems){
+       if(item.blobKey&&!items.some(x=>x.blobKey===item.blobKey)){
+         try{await blobDelete(item.blobKey)}catch(e){console.warn('deleted chapter media cleanup skipped',e)}
+       }
+     }
+     toast('这一关及其中的内容已删除。');
    };
    renderItems();
    document.getElementById('progress').textContent='关卡设计　·　第 '+idx+' / '+count+' 关';
