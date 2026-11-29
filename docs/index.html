@@ -4360,6 +4360,24 @@ window.clearRecipientDelivery=function(){
 #recipientStage .recipient-chapter-modal[data-chapter-theme="gold"] .recipient-modal-panel{background:linear-gradient(155deg,#fffaf0,#f3e6ca)!important;color:#725a37!important;}
 @media(prefers-reduced-motion:reduce){#recipientStage .recipient-list .recipient-chapter-wrap{animation:none!important;will-change:auto}}
 </style>
+
+<style id="v164-guided-interaction-motion">
+/* V164：每次点击都有轻触反馈，内容切换采用柔和入场，不再生硬跳切 */
+#recipientDemo button,#recipientStage button{position:relative;overflow:hidden;transform-origin:center;transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s ease,box-shadow .22s ease!important;-webkit-tap-highlight-color:transparent;}
+#recipientDemo button:active,#recipientStage button:active{transform:scale(.955)!important;filter:brightness(1.08)!important;}
+#recipientDemo button.v164-pressed,#recipientStage button.v164-pressed{transform:scale(.975)!important;}
+.v164-ripple{position:absolute!important;pointer-events:none!important;border-radius:50%!important;width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;background:color-mix(in srgb,var(--accent,#ce8298) 28%,white)!important;opacity:.55!important;transform:scale(0)!important;animation:v164Ripple .58s ease-out forwards!important;z-index:10!important;}
+#recipientStage .recipient-chapter-modal .recipient-modal-panel,#recipientStage .recipient-delivery-card,#recipientStage .recipient-content-item{animation:v164Enter .46s cubic-bezier(.2,.75,.25,1) both!important;}
+#recipientStage .recipient-modal-scrim{animation:v164Scrim .3s ease-out both!important;}
+#recipientStage .recipient-delivery-controls button:disabled{opacity:.38!important;filter:grayscale(.25)!important;}
+@keyframes v164Ripple{to{transform:scale(13)!important;opacity:0!important}}
+@keyframes v164Enter{from{opacity:0;transform:translate3d(0,18px,0) scale(.985);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes v164Scrim{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#recipientDemo button,#recipientStage button{transition:none!important}.v164-ripple{display:none!important}#recipientStage .recipient-chapter-modal .recipient-modal-panel,#recipientStage .recipient-delivery-card,#recipientStage .recipient-content-item,#recipientStage .recipient-modal-scrim{animation:none!important}}
+</style>
+<script id="v164-guided-interaction-script">
+(()=>{if(window.__v164InteractionInstalled)return;window.__v164InteractionInstalled=true;const root=()=>document.getElementById('recipientDemo');document.addEventListener('pointerdown',e=>{const r=root();if(!r||!r.contains(e.target))return;const b=e.target.closest('button');if(!b)return;b.classList.add('v164-pressed');setTimeout(()=>b.classList.remove('v164-pressed'),220);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const rect=b.getBoundingClientRect(),size=Math.max(rect.width,rect.height);const dot=document.createElement('i');dot.className='v164-ripple';dot.style.left=(e.clientX-rect.left)+'px';dot.style.top=(e.clientY-rect.top)+'px';dot.style.width=dot.style.height=size+'px';b.appendChild(dot);setTimeout(()=>dot.remove(),650);},{passive:true});const stage=document.getElementById('recipientStage');if(stage&&window.MutationObserver){const seen=new WeakSet();const animate=node=>{if(!(node instanceof Element)||seen.has(node))return;seen.add(node);if(node.matches('.recipient-chapter-modal,.recipient-modal-panel,.recipient-delivery-card,.recipient-content-item')){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){node.animate([{opacity:0,transform:'translateY(16px) scale(.99)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:430,easing:'cubic-bezier(.2,.75,.25,1)'})}}node.querySelectorAll?.('.recipient-delivery-card,.recipient-content-item').forEach(animate)};new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(animate))).observe(stage,{childList:true,subtree:true});}})();
+</script>
 </body></html>
 <style id="v156-level-question-glow-and-post-chapter-payment">
 #recipientStage .recipient-level .recipient-level-question{
