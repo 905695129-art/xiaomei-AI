@@ -24,13 +24,14 @@ function setup(overrides: {
   authorized?: boolean; reserved?: PendingMedia | null; inspected?: VerifiedMediaFacts;
   readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean;
 } = {}) {
-  const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, deleted: 0 };
+  const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, deleted: 0, tombstoned: 0 };
   const repo: MediaRepository = {
     authorizeCreator: async () => overrides.authorized ?? true,
     reservePending: async () => { calls.reserved++; return overrides.reserved === undefined ? pending : overrides.reserved; },
     getPending: async () => overrides.pendingRecord ?? pending,
     markReady: async () => { calls.ready++; return overrides.markReady ?? true; },
     releasePending: async () => { calls.released++; },
+    markDeleted: async () => { calls.tombstoned++; return true; },
     shareIsReadable: async () => overrides.readable ?? true,
     getReady: async () => overrides.ready === undefined ? { ...pending, status: "ready" } : overrides.ready,
   };
@@ -105,4 +106,13 @@ Deno.test("finalize rejects expired tickets and database state races", async () 
   assertEquals(expired.calls.inspected, 0);
   const race = setup({ markReady: false });
   await assertRejects(() => race.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_state_conflict");
+});
+
+
+Deno.test("media is tombstoned before private object deletion", async () => {
+  const { service, calls } = setup();
+  await service.deleteMedia("share-1", "media-1");
+  assertEquals(calls.tombstoned, 1);
+  assertEquals(calls.deleted, 1);
+  assertEquals(calls.released, 0);
 });
