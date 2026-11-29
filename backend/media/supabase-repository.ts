@@ -114,6 +114,15 @@ export class SupabaseMediaRepository implements MediaRepository {
     throwDb(error);
   }
 
+  async markDeleted(shareId: string, mediaId: string): Promise<boolean> {
+    const { data, error } = await this.db.rpc("mark_heart_studio_media_deleted", {
+      p_share_id: shareId,
+      p_media_id: mediaId,
+    });
+    throwDb(error);
+    return data === true;
+  }
+
   async shareIsReadable(shareId: string): Promise<boolean> {
     const { data, error } = await this.db.from("heart_studio_projects")
       .select("id,revoked_at,expires_at")
