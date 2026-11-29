@@ -20,7 +20,7 @@ function fakeDb(options: { creatorHash?: string; revoked?: boolean; expired?: bo
             return {
               data: {
                 id: filters.id,
-                creator_secret_hash: options.creatorHash ?? await hash("secret"),
+                creator_secret_hash: options.creatorHash ?? "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
                 revoked_at: options.revoked ? "2029-01-01T00:00:00Z" : null,
                 expires_at: options.expired ? "2028-01-01T00:00:00Z" : null,
               },
