@@ -34,14 +34,15 @@ supabase functions deploy manage-share
 
 ## API 契约
 - `POST /functions/v1/create-share`：`{ project, expiresAt? }`，返回一次性显示的 `shareToken` 与 `creatorSecret`。
-- `GET /functions/v1/get-share?token=...`：返回作品 JSON；失效、撤销或过期均返回 404。
+- `POST /functions/v1/get-share`：`{ shareToken }`，返回作品 JSON；token 放在 JSON body，不放 URL；失效、撤销或过期均返回 404。
 - `POST /functions/v1/submit-response`：`{ shareToken, response }`，接收者提交回应。
 - `POST /functions/v1/manage-share`：`{ action: "responses" | "revoke", shareToken, creatorSecret }`。
 
 ## 当前明确未完成
 - 没有 Supabase 项目凭证，尚未部署到真实云端。
 - V148 HTML 尚未接入此 adapter，原来的邀请文案仍不是可跨设备访问的分享链接。
-- 图片/音频/视频尚未迁移到私有对象存储；当前创建接口限制作品 JSON 为 1.5 MB。大媒体必须先实现签名上传/下载与配额。
+- 已按 V148 完整备份字段建立项目 schema 校验：章节 ID 唯一、价格/文本/主题/模式/内容类型/章节引用逐项校验；封面和收款码只接受受限 PNG/JPEG/WebP data URL。
+- 图片/音频/视频尚未迁移到私有对象存储。当前 API 会拒绝 `mediaData` 和本机 IndexedDB `blobKey`，避免生成跨设备无法读取的假分享；媒体分享必须先实现签名上传/下载与配额。
 - 尚未加入速率限制、垃圾内容举报/删除后台、正式隐私政策、监控和备份策略。
 - 不含支付订单、真实到账校验或自动退款。
 - creatorSecret 只在创建分享时返回一次；前端接入后必须提示用户安全保存，不能明文上传日志。
