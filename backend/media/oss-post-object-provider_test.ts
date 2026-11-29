@@ -19,7 +19,7 @@ Deno.test("OSS provider returns signed POST form fields without exposing secret"
     createGetTicket: async () => "https://signed.example.cn/get",
     deleteObject: async () => {},
   }, () => new Date());
-  const ticket = await provider.createPutTicket({
+  const ticket = await provider.createUploadAuthorization({
     objectKey: "heart-studio/private/0123456789abcdef",
     mime: "image/png", maxBytes: 1200, expiresInSeconds: 300,
   });
@@ -47,7 +47,7 @@ Deno.test("OSS provider adds STS token and delegates private object operations",
     createGetTicket: async (_key, ttl) => { calls.get++; assertEquals(ttl, 60); return "https://signed.example.cn/get"; },
     deleteObject: async () => { calls.remove++; },
   });
-  const ticket = await provider.createPutTicket({
+  const ticket = await provider.createUploadAuthorization({
     objectKey: "heart-studio/private/0123456789abcdef",
     mime: "image/png", maxBytes: 1200, expiresInSeconds: 300,
   });
@@ -67,7 +67,7 @@ Deno.test("OSS provider enforces short upload and download ticket lifetimes", as
     createGetTicket: async () => "url",
     deleteObject: async () => {},
   });
-  await assertRejects(() => provider.createPutTicket({
+  await assertRejects(() => provider.createUploadAuthorization({
     objectKey:"heart-studio/private/0123456789abcdef",mime:"image/png",
     maxBytes:100,expiresInSeconds:301,
   }), TypeError, "invalid_upload_ticket_ttl");
