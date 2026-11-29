@@ -18,8 +18,33 @@ permissions:
 jobs:
   deno-check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: heartstudio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d heartstudio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      - name: Apply all migrations to real PostgreSQL and run integration smoke test
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d heartstudio -v ON_ERROR_STOP=1 -c "create role anon nologin;"
+          psql -h 127.0.0.1 -U postgres -d heartstudio -v ON_ERROR_STOP=1 -c "create role authenticated nologin;"
+          psql -h 127.0.0.1 -U postgres -d heartstudio -v ON_ERROR_STOP=1 -c "create role service_role nologin bypassrls;"
+          for migration in backend/supabase/migrations/20261129*.sql; do
+            echo "Applying $migration"
+            psql -h 127.0.0.1 -U postgres -d heartstudio -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -h 127.0.0.1 -U postgres -d heartstudio -v ON_ERROR_STOP=1 -f backend/supabase/tests/heart_studio_migrations_smoke.sql
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
