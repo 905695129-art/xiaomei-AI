@@ -70,7 +70,8 @@ const fail = (code: string): never => {
   throw new MediaServiceError(code);
 };
 
-const TICKET_TTL_SECONDS = 300;
+const UPLOAD_TICKET_TTL_SECONDS = 300;
+const DOWNLOAD_TICKET_TTL_SECONDS = 60;
 const MAX_DURATION_SECONDS = 6 * 60 * 60;
 const MAX_DIMENSION = 7680;
 
@@ -102,7 +103,7 @@ export class MediaService {
         objectKey: record.objectKey,
         mime: record.mime,
         maxBytes: record.size,
-        expiresInSeconds: TICKET_TTL_SECONDS,
+        expiresInSeconds: UPLOAD_TICKET_TTL_SECONDS,
       });
       return {
         mediaId: record.mediaId,
@@ -110,7 +111,7 @@ export class MediaService {
         url: signed.url,
         headers: signed.headers,
         maxBytes: record.size,
-        expiresAt: new Date(this.now() + TICKET_TTL_SECONDS * 1000).toISOString(),
+        expiresAt: new Date(this.now() + UPLOAD_TICKET_TTL_SECONDS * 1000).toISOString(),
       };
     } catch {
       await this.repository.releasePending(shareId, record.mediaId);
@@ -124,7 +125,7 @@ export class MediaService {
     }
     const record = await this.repository.getPending(shareId, mediaId);
     if (!record || record.status !== "pending") fail("media_not_pending");
-    if (Date.parse(record.uploadExpiresAt) <= this.now()) fail("upload_ticket_expired");
+    const uploadExpiresAt = Date.parse(record.uploadExpiresAt);\n    if (!Number.isFinite(uploadExpiresAt) || uploadExpiresAt <= this.now()) fail("upload_ticket_expired");
 
     let facts: VerifiedMediaFacts;
     try {
@@ -170,13 +171,13 @@ export class MediaService {
     try {
       const url = await this.provider.createGetTicket({
         objectKey: record.objectKey,
-        expiresInSeconds: TICKET_TTL_SECONDS,
+        expiresInSeconds: DOWNLOAD_TICKET_TTL_SECONDS,
       });
       return {
         url,
         mime: record.mime,
         size: record.size,
-        expiresAt: new Date(this.now() + TICKET_TTL_SECONDS * 1000).toISOString(),
+        expiresAt: new Date(this.now() + DOWNLOAD_TICKET_TTL_SECONDS * 1000).toISOString(),
       };
     } catch {
       fail("download_ticket_unavailable");
