@@ -53,3 +53,37 @@ Deno.test("upload helper preserves PUT behavior and rejects invalid tickets or o
     url: "http://storage.example.cn", method: "PUT", maxBytes: 10,
   }, file), TypeError, "invalid_upload_ticket");
 });
+
+Deno.test("cloud API validates HTTPS origins and timeout bounds", async () => {
+  const { createHeartStudioCloud } = await import("./heart-studio-cloud.js");
+  await assertRejects(async () => createHeartStudioCloud({
+    supabaseUrl: "http://example.com", anonKey: "public",
+  }), TypeError, "invalid_cloud_url");
+  await assertRejects(async () => createHeartStudioCloud({
+    supabaseUrl: "https://example.com", anonKey: "public", timeoutMs: 0,
+  }), TypeError, "invalid_cloud_timeout");
+  const local = createHeartStudioCloud({
+    supabaseUrl: "http://127.0.0.1:54321", anonKey: "public",
+    fetchImpl: async () => new Response(JSON.stringify({ project: { ok: true } }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    }),
+  });
+  assertEquals((await local.getShare("x".repeat(32))).project, { ok: true });
+});
+
+Deno.test("cloud API immediately propagates an already-aborted caller signal", async () => {
+  const { createHeartStudioCloud } = await import("./heart-studio-cloud.js");
+  const controller = new AbortController();
+  controller.abort("caller_cancelled");
+  let capturedSignal;
+  const cloud = createHeartStudioCloud({
+    supabaseUrl: "https://project.supabase.co", anonKey: "public",
+    fetchImpl: async (_url, options) => {
+      capturedSignal = options.signal;
+      if (options.signal.aborted) throw new DOMException("Aborted", "AbortError");
+      return new Response("{}", { status: 200 });
+    },
+  });
+  await assertRejects(() => cloud.getShare("x".repeat(32), { signal: controller.signal }), DOMException);
+  assertEquals(capturedSignal.aborted, true);
+});
