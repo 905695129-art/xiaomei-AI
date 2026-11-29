@@ -1,0 +1,13 @@
+project_id = "heart-studio"
+
+[functions.create-share]
+verify_jwt = false
+
+[functions.get-share]
+verify_jwt = false
+
+[functions.submit-response]
+verify_jwt = false
+
+[functions.manage-share]
+verify_jwt = false
