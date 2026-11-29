@@ -25,4 +25,5 @@ Deno.test("falls back to the legacy service role key during migration", () => {
 Deno.test("fails closed when URL or all privileged keys are missing", () => {
   assertThrows(() => resolveSupabaseAdminCredentials({ url: "https://project.supabase.co" }), Error, "supabase_admin_not_configured");
   assertThrows(() => resolveSupabaseAdminCredentials({ url: "http://project.supabase.co", legacyServiceRoleKey: "key" }), Error, "supabase_admin_not_configured");
+  assertEquals(resolveSupabaseAdminCredentials({ url: "http://127.0.0.1:54321", legacyServiceRoleKey: "local-key" }).secretKey, "local-key");
 });
