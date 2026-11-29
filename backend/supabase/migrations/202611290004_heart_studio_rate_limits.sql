@@ -33,7 +33,7 @@ declare
   v_hits integer;
   v_retry integer;
 begin
-  if p_bucket_hash is null or length(p_bucket_hash) <> 64
+  if p_bucket_hash is null or p_limit is null or p_window_seconds is null or length(p_bucket_hash) <> 64
      or p_bucket_hash !~ '^[0-9a-f]{64}$'
      or p_limit < 1 or p_limit > 10000
      or p_window_seconds < 1 or p_window_seconds > 86400 then
