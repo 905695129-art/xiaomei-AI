@@ -22,9 +22,10 @@ const pending: PendingMedia = {
 
 function setup(overrides: {
   authorized?: boolean; reserved?: PendingMedia | null; inspected?: VerifiedMediaFacts;
-  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean; deleteFailsOnce?: boolean;
+  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean; deleteFailsOnce?: boolean; revokeDuringSigning?: boolean;
 } = {}) {
-  const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, deleted: 0, tombstoned: 0 };
+  const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, readable: 0, getReady: 0, deleted: 0, tombstoned: 0 };
+  let revoked = false;
   const repo: MediaRepository = {
     authorizeCreator: async () => overrides.authorized ?? true,
     reservePending: async () => { calls.reserved++; return overrides.reserved === undefined ? pending : overrides.reserved; },
@@ -32,13 +33,23 @@ function setup(overrides: {
     markReady: async () => { calls.ready++; return overrides.markReady ?? true; },
     releasePending: async () => { calls.released++; },
     markDeleted: async () => { calls.tombstoned++; return true; },
-    shareIsReadable: async () => overrides.readable ?? true,
-    getReady: async () => overrides.ready === undefined ? { ...pending, status: "ready" } : overrides.ready,
+    shareIsReadable: async () => {
+      calls.readable++;
+      return revoked ? false : (overrides.readable ?? true);
+    },
+    getReady: async () => {
+      calls.getReady++;
+      return revoked ? null : (overrides.ready === undefined ? { ...pending, status: "ready" } : overrides.ready);
+    },
   };
   const provider: MediaObjectProvider = {
     createPutTicket: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", headers: { "Content-Type": "image/png" } }; },
     inspectObject: async () => { calls.inspected++; return overrides.inspected ?? facts; },
-    createGetTicket: async () => { calls.get++; return "https://signed.invalid/get"; },
+    createGetTicket: async () => {
+      calls.get++;
+      if (overrides.revokeDuringSigning) revoked = true;
+      return "https://signed.invalid/get";
+    },
     deleteObject: async () => { calls.deleted++; if (overrides.deleteFailsOnce && calls.deleted === 1) throw new Error('temporary object-store failure'); },
   };
   return { service: new MediaService(repo, provider, () => Date.parse("2029-01-01T00:00:00.000Z")), calls };
@@ -100,6 +111,17 @@ Deno.test("download ticket requires readable share and ready media belonging to 
   const ticket = await ok.service.createDownloadTicket("share-1", "media-1");
   assertEquals(ticket.mime, "image/png");
   assertEquals(ticket.url, "https://signed.invalid/get");
+  assertEquals(ok.calls.readable, 2);
+  assertEquals(ok.calls.getReady, 2);
+
+  const revokedDuringSigning = setup({ revokeDuringSigning: true });
+  await assertRejects(
+    () => revokedDuringSigning.service.createDownloadTicket("share-1", "media-1"),
+    MediaServiceError,
+    "share_unavailable",
+  );
+  assertEquals(revokedDuringSigning.calls.get, 1);
+  assertEquals(revokedDuringSigning.calls.readable, 2);
 });
 
 Deno.test("finalize rejects expired tickets and database state races", async () => {
