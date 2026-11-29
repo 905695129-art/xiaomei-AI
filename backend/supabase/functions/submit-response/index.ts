@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     if (error) throw error;
     return json(req, { accepted: true }, 201);
   } catch (error) {
-    const inputError = inputErrorResponse(error);
+    const inputError = inputErrorResponse(error, req);
     if (inputError) return inputError;
     console.error("submit-response failed", error);
     return json(req, { error: "response_submit_failed" }, 500);
