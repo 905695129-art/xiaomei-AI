@@ -22,9 +22,12 @@ Deno.serve(async (req) => {
     if (!project || project.creator_secret_hash !== await sha256(body.creatorSecret)) return json({ error: "not_found" }, 404);
 
     if (body.action === "revoke") {
-      const { error: revokeError } = await supabase.from("heart_studio_projects")
-        .update({ revoked_at: new Date().toISOString() }).eq("id", project.id);
+      const { data: revoked, error: revokeError } = await supabase.rpc(
+        "revoke_heart_studio_share_and_media",
+        { p_share_id: project.id },
+      );
       if (revokeError) throw revokeError;
+      if (revoked !== true) return json({ error: "not_found" }, 404);
       return json({ revoked: true });
     }
     if (body.action === "responses") {
