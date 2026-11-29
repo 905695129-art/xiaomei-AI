@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { createAliOssV6ObjectClient, type AliOssV6Client } from "./ali-oss-v6-bridge.ts";
 
