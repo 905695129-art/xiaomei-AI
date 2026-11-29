@@ -5,6 +5,9 @@
  * Never expose provider credentials or permanent object URLs to browser clients.
  */
 export type MediaKind = "image" | "audio" | "video";
+export type MediaContainer =
+  | "png" | "jpeg" | "webp" | "iso-bmff" | "quicktime"
+  | "webm-ebml" | "ogg" | "wav-riff" | "mp3";
 export type MediaUploadTicket = {
   mediaId: string;
   objectKey: string;
@@ -42,15 +45,10 @@ export type MediaUploadRequest = {
   sha256: string;
 };
 export interface PrivateMediaStorage {
-  /** Creates a short-lived, single-object upload ticket; object remains private. */
   createUploadTicket(input: MediaUploadRequest): Promise<MediaUploadTicket>;
-  /** Server verifies object existence, actual size, MIME signature and checksum before activation. */
   finalizeUpload(mediaId: string): Promise<MediaRecord>;
-  /** Returns a short-lived URL only after share authorization succeeds. */
   createDownloadTicket(mediaId: string, shareId: string): Promise<MediaDownloadTicket>;
-  /** Idempotent deletion. */
   deleteMedia(mediaId: string): Promise<void>;
-  /** Idempotently removes all objects for a revoked/expired share. */
   deleteShareMedia(shareId: string): Promise<void>;
 }
 
@@ -60,6 +58,7 @@ export const MEDIA_LIMITS: Record<MediaKind, number> = {
   video: 80 * 1024 * 1024,
 };
 export const PROJECT_MEDIA_QUOTA = 200 * 1024 * 1024;
+export const PROJECT_MEDIA_COUNT_LIMIT = 100;
 
 const MIME_BY_KIND: Record<MediaKind, readonly string[]> = {
   image: ["image/jpeg", "image/png", "image/webp"],
@@ -67,7 +66,6 @@ const MIME_BY_KIND: Record<MediaKind, readonly string[]> = {
   video: ["video/mp4", "video/webm", "video/quicktime"],
 };
 
-/** Validate untrusted metadata before issuing an upload ticket. */
 export function validateMediaUpload(input: MediaUploadRequest): string | null {
   if (!input.projectId || input.projectId.length > 100) return "invalid_project";
   if (!input.shareId || input.shareId.length > 100) return "invalid_share";
@@ -80,24 +78,41 @@ export function validateMediaUpload(input: MediaUploadRequest): string | null {
 }
 
 /**
- * Minimal magic-byte checks. Production adapter must run this on bytes read
- * from object storage, not trust browser Content-Type or file extension.
+ * Identify the file container from bytes read back from object storage.
+ * This intentionally does NOT claim that a container proves the declared
+ * audio/video track type: ISO-BMFF, WebM and Ogg can carry different tracks.
+ * Production finalization must inspect tracks with a trusted media parser.
  */
-export function sniffMediaMime(bytes: Uint8Array): string | null {
+export function sniffMediaContainer(bytes: Uint8Array): MediaContainer | null {
   const starts = (...xs: number[]) => xs.every((x, i) => bytes[i] === x);
-  if (starts(0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a)) return "image/png";
-  if (starts(0xff,0xd8,0xff)) return "image/jpeg";
-  if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0,4)) === "RIFF" &&
-      String.fromCharCode(...bytes.slice(8,12)) === "WEBP") return "image/webp";
-  if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4,8)) === "ftyp") return "video/mp4";
-  if (starts(0x1a,0x45,0xdf,0xa3)) return "video/webm";
-  if (starts(0x4f,0x67,0x67,0x53)) return "audio/ogg";
-  if (starts(0x49,0x44,0x33)) return "audio/mpeg";
-  if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0,4)) === "RIFF" &&
-      String.fromCharCode(...bytes.slice(8,12)) === "WAVE") return "audio/wav";
-  // MPEG audio frame sync (MP3 without ID3 tag).
-  if (bytes.length >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) return "audio/mpeg";
+  const ascii = (start: number, end: number) =>
+    String.fromCharCode(...bytes.slice(start, end));
+  if (starts(0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a)) return "png";
+  if (starts(0xff,0xd8,0xff)) return "jpeg";
+  if (bytes.length >= 12 && ascii(0,4) === "RIFF" && ascii(8,12) === "WEBP") return "webp";
+  if (bytes.length >= 12 && ascii(0,4) === "RIFF" && ascii(8,12) === "WAVE") return "wav-riff";
+  if (bytes.length >= 12 && ascii(4,8) === "ftyp") {
+    return ascii(8,12) === "qt  " ? "quicktime" : "iso-bmff";
+  }
+  if (starts(0x1a,0x45,0xdf,0xa3)) return "webm-ebml";
+  if (starts(0x4f,0x67,0x67,0x53)) return "ogg";
+  if (starts(0x49,0x44,0x33)) return "mp3";
+  if (bytes.length >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) return "mp3";
   return null;
+}
+
+export function mediaContainerAllowsMime(container: MediaContainer, mime: string): boolean {
+  switch (container) {
+    case "png": return mime === "image/png";
+    case "jpeg": return mime === "image/jpeg";
+    case "webp": return mime === "image/webp";
+    case "quicktime": return mime === "video/quicktime";
+    case "iso-bmff": return mime === "video/mp4" || mime === "audio/mp4";
+    case "webm-ebml": return mime === "video/webm" || mime === "audio/webm";
+    case "ogg": return mime === "audio/ogg";
+    case "wav-riff": return mime === "audio/wav";
+    case "mp3": return mime === "audio/mpeg";
+  }
 }
 
 export function mimeMatchesKind(kind: MediaKind, mime: string): boolean {
