@@ -4103,20 +4103,8 @@ window.clearRecipientDelivery=function(){
       <div id="items" class="level-current-items"></div>
     </div>
     <div id="levels" hidden></div>
-    <div class="level-page-nav">
-      <button type="button" class="btn ghost" id="levelPagePrev" ${idx===1?'disabled':''}>上一关</button>
-      <button type="button" class="btn" id="levelPageNext">${idx<count?'下一关　→':'＋ 添加下一关'}</button>
-    </div>
-    <button type="button" class="btn" id="levelPageFinish" style="width:100%;margin-top:11px">完成关卡设置，查看作品　♡</button>`;
+    <button type="button" class="btn" id="levelPageFinish" style="width:100%;margin-top:18px">完成关卡设置，查看作品　♡</button>`;
    card.querySelectorAll('.level-gate-option').forEach(el=>el.addEventListener('click',()=>setLevelGate(el.dataset.mode)));
-   document.getElementById('levelPagePrev').onclick=()=>{if(!saveLevelPageFields())return;levelPageIndex=Math.max(0,levelPageIndex-1);renderLevelPage()};
-   document.getElementById('levelPageNext').onclick=()=>{
-     if(!saveLevelPageFields())return;
-     if(levelPageIndex<levels.length-1){levelPageIndex++;renderLevelPage();return}
-     const nextId=nextLevelId++;
-     levels.push({id:nextId,name:'第'+(levels.length+1)+'关',price:9.9,hint:'',question:'',answer:'',gateMode:'paid'});
-     levelPageIndex=levels.length-1;activeLevel=nextId;renderLevelPage();toast('新的一关已经准备好 ♡');
-   };
    document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;go(4)};
    const del=document.getElementById('deleteCurrentLevel');
    if(del)del.onclick=()=>{
@@ -4195,4 +4183,100 @@ window.clearRecipientDelivery=function(){
 #s3>.nav{display:none!important}
 </style>
 
+<style id="v151-swipe-navigation-and-scroll">
+/* Swipe is the primary page navigation; remove the old bottom back/next bars. */
+.screen>.nav{display:none!important}
+#s1 .theme-picker-card{margin-top:24px!important;transform:translateY(12px)}
+#s1 .themes{justify-content:center}
+#s1 .theme-chip{width:calc(50% - 4px);min-height:74px}
+#s3.screen{
+  overflow-y:auto!important;overflow-x:hidden!important;
+  justify-content:flex-start!important;align-items:stretch!important;
+  text-align:center!important;padding:14px 5px 30px!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  touch-action:pan-y;
+}
+#s3>.kicker,#s3>.title{flex-shrink:0}
+#s3 .builder-card{flex:0 0 auto!important;min-height:0}
+#s3 .level-page-nav{display:none!important}
+#s3 #levelPageFinish{margin:22px 0 12px!important;max-width:100%}
+@keyframes swipeEnterFromRight{from{opacity:.35;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+@keyframes swipeEnterFromLeft{from{opacity:.35;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
+.screen.swipe-enter-right{animation:swipeEnterFromRight .36s cubic-bezier(.2,.8,.2,1) both}
+.screen.swipe-enter-left{animation:swipeEnterFromLeft .36s cubic-bezier(.2,.8,.2,1) both}
+#s3 .builder-card.swipe-enter-right{animation:swipeEnterFromRight .32s cubic-bezier(.2,.8,.2,1) both}
+#s3 .builder-card.swipe-enter-left{animation:swipeEnterFromLeft .32s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){
+ .screen.swipe-enter-right,.screen.swipe-enter-left,#s3 .builder-card.swipe-enter-right,#s3 .builder-card.swipe-enter-left{animation:none!important}
+}
+</style>
+<script id="v151-swipe-navigation">
+(()=>{
+ 'use strict';
+ const stage=document.getElementById('stage');
+ if(!stage)return;
+ let startX=0,startY=0,startAt=0,tracking=false;
+ const animateScreen=(screen,dir)=>{
+   if(!screen)return;
+   screen.classList.remove('swipe-enter-right','swipe-enter-left');
+   void screen.offsetWidth;
+   screen.classList.add(dir<0?'swipe-enter-right':'swipe-enter-left');
+   setTimeout(()=>screen.classList.remove('swipe-enter-right','swipe-enter-left'),420);
+ };
+ const animateChapter=(dir)=>{
+   const card=document.querySelector('#s3 .builder-card');
+   if(!card)return;
+   card.classList.remove('swipe-enter-right','swipe-enter-left');
+   void card.offsetWidth;
+   card.classList.add(dir<0?'swipe-enter-right':'swipe-enter-left');
+   setTimeout(()=>card.classList.remove('swipe-enter-right','swipe-enter-left'),380);
+ };
+ const moveChapter=(dir)=>{
+   if(!window.saveLevelPageFields||!window.saveLevelPageFields())return;
+   if(dir>0){
+     if(levelPageIndex>0){levelPageIndex--;renderLevelPage();animateChapter(dir);return}
+     navigate(2,dir);return;
+   }
+   if(levelPageIndex<levels.length-1){
+     levelPageIndex++;renderLevelPage();animateChapter(dir);return;
+   }
+   const id=nextLevelId++;
+   levels.push({id,name:'第'+(levels.length+1)+'关',price:9.9,hint:'',question:'',answer:'',gateMode:'paid'});
+   levelPageIndex=levels.length-1;activeLevel=id;renderLevelPage();animateChapter(dir);
+   if(typeof toast==='function')toast('第二关已为你打开，设置方式与第一关相同 ♡');
+ };
+ const navigate=(target,dir)=>{
+   const old=document.getElementById('s'+current);
+   if(target===3){
+     if(typeof window.initBuilderFlow==='function')window.initBuilderFlow();
+   }
+   if(typeof window.go==='function')window.go(target);
+   animateScreen(document.getElementById('s'+target),dir);
+ };
+ const onSwipe=(dir)=>{
+   const step=Number(current);
+   if(step===3){moveChapter(dir);return}
+   const next=dir<0?Math.min(5,step+1):Math.max(0,step-1);
+   if(next!==step)navigate(next,dir);
+ };
+ stage.addEventListener('touchstart',e=>{
+   if(!e.touches||e.touches.length!==1)return;
+   startX=e.touches[0].clientX;startY=e.touches[0].clientY;startAt=Date.now();tracking=true;
+ },{passive:true});
+ stage.addEventListener('touchend',e=>{
+   if(!tracking||!e.changedTouches||!e.changedTouches.length)return;
+   tracking=false;
+   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+   if(Math.abs(dx)<68||Math.abs(dx)<Math.abs(dy)*1.25||Date.now()-startAt>900)return;
+   const target=e.target;
+   if(target&&target.closest&&target.closest('input,textarea,select,button,[contenteditable="true"],label.upload'))return;
+   onSwipe(dx<0?-1:1);
+ },{passive:true});
+ window.addEventListener('keydown',e=>{
+   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+   onSwipe(e.key==='ArrowLeft'?-1:1);
+ });
+})();
+</script>
 </body></html>
