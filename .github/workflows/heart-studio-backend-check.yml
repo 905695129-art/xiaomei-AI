@@ -56,6 +56,8 @@ jobs:
         run: deno test --allow-env=HEART_STUDIO_ALLOWED_ORIGINS backend/supabase/functions/_shared/http_test.ts
       - name: Test project schema validation
         run: deno test backend/supabase/functions/_shared/project-validation_test.ts
+      - name: Test Supabase admin key migration compatibility
+        run: deno test backend/supabase/functions/_shared/admin-client_test.ts
       - name: Test durable rate limiter
         run: deno test --allow-env=HEART_STUDIO_ALLOWED_ORIGINS backend/supabase/functions/_shared/rate-limit_test.ts
       - name: Test browser media upload helper
@@ -85,6 +87,8 @@ jobs:
           deno check backend/media/supabase-cleanup-repository.ts
       - name: Type-check Edge Functions
         run: |
+          deno check backend/supabase/functions/_shared/admin-client.ts
+          deno check backend/supabase/functions/_shared/admin-client_test.ts
           deno check backend/supabase/functions/create-share/index.ts
           deno check backend/supabase/functions/get-share/index.ts
           deno check backend/supabase/functions/submit-response/index.ts
