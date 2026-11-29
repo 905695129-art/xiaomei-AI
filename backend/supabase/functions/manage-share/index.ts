@@ -1,13 +1,13 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { handleOptions, json, sha256, validString } from "../_shared/http.ts";
+import { handleOptions, inputErrorResponse, json, readJson, sha256, validString } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   try {
-    const body = await req.json();
+    const body = await readJson(req, 8_000) as Record<string, unknown>;
     if (!validString(body?.creatorSecret, 32, 128) || !validString(body?.shareToken, 32, 128)) return json({ error: "not_found" }, 404);
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: project, error } = await supabase.from("heart_studio_projects")
@@ -29,6 +29,8 @@ Deno.serve(async (req) => {
     }
     return json({ error: "unsupported_action" }, 400);
   } catch (error) {
+    const inputError = inputErrorResponse(error);
+    if (inputError) return inputError;
     console.error("manage-share failed", error);
     return json({ error: "share_manage_failed" }, 500);
   }
