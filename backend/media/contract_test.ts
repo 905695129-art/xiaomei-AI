@@ -2,6 +2,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   MEDIA_LIMITS,
+  type MediaUploadTicket,
   mediaContainerAllowsMime,
   mimeMatchesKind,
   sniffMediaContainer,
@@ -40,4 +41,27 @@ Deno.test("rejects unknown signatures and incompatible container MIME", () => {
   assertEquals(mediaContainerAllowsMime("webm-ebml", "audio/webm"), true);
   assertEquals(mimeMatchesKind("image", "video/mp4"), false);
   assertEquals(mimeMatchesKind("video", "video/mp4"), true);
+});
+
+Deno.test("upload ticket contract supports signed OSS POST and generic PUT without exposing object keys", () => {
+  const post: MediaUploadTicket = {
+    mediaId: "media-1",
+    url: "https://bucket.example.cn",
+    method: "POST",
+    headers: {},
+    fields: { key: "private/random-key", policy: "signed", "x-oss-signature": "sig" },
+    expiresAt: "2026-11-29T12:00:00.000Z",
+    maxBytes: 1024,
+  };
+  const put: MediaUploadTicket = {
+    mediaId: "media-2",
+    url: "https://bucket.example.cn/private/object",
+    method: "PUT",
+    headers: { "Content-Type": "image/png" },
+    expiresAt: "2026-11-29T12:00:00.000Z",
+    maxBytes: 1024,
+  };
+  assertEquals(post.method, "POST");
+  assertEquals(put.method, "PUT");
+  assertEquals("objectKey" in post, false);
 });
