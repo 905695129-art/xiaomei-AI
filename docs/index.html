@@ -3976,4 +3976,166 @@ window.clearRecipientDelivery=function(){
 #recipientStage .recipient-answer-feedback{min-height:20px;margin:8px 0 0;text-align:center;font-size:10px;line-height:1.6;color:var(--accent2)}
 #recipientStage .recipient-answer-button:disabled{opacity:.55;cursor:not-allowed}
 .identity-card{width:min(100%,460px);margin:22px auto 0;padding:clamp(18px,4vw,26px);display:flex;flex-direction:column;gap:22px;box-sizing:border-box}.identity-card .field{width:100%;margin:0}.identity-card .field input{width:100%;box-sizing:border-box}.cover-upload{width:100%;min-height:156px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:22px 16px;text-align:center;border:1px dashed var(--accent);border-radius:18px;background:var(--soft)}.cover-upload-title{font-size:16px;font-weight:700;color:var(--ink)}.cover-upload small{font-size:12px;line-height:1.6;color:var(--muted,#8b7885)}.cover-upload input[type=file]{max-width:100%;font-size:12px}.cover-upload .previewimg{max-width:100%;max-height:180px;object-fit:cover;border-radius:13px}</style>
+
+<!-- V149: one full-screen editor per chapter; replace the crowded multi-step builder. -->
+<style id="v149-one-level-per-page">
+#s3 .builder-card{width:min(100%,560px);margin:18px auto 0;padding:clamp(16px,4vw,25px);box-sizing:border-box;border-radius:24px}
+#s3 .level-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+#s3 .level-page-count{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:var(--soft);color:var(--accent2);font-size:12px;font-weight:700}
+#s3 .level-page-count b{font-size:18px;color:var(--accent)}
+#s3 .level-page-title{margin:0;color:var(--ink);font:clamp(25px,6vw,31px) Georgia,'Songti SC',serif;text-align:left}
+#s3 .level-page-sub{margin:7px 0 20px;text-align:left;color:var(--muted,#927d89);font-size:12px;line-height:1.7}
+#s3 .level-editor-section{margin:16px 0 0;text-align:left}
+#s3 .level-editor-label{display:block;margin:0 0 9px;color:var(--ink);font-size:13px;font-weight:700}
+#s3 .level-editor-section input,#s3 .level-editor-section textarea{width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--accent) 24%,white);border-radius:13px;background:rgba(255,255,255,.82);padding:12px 13px;color:var(--ink);font:13px inherit;outline:none}
+#s3 .level-editor-section textarea{min-height:76px;resize:vertical;line-height:1.6}
+#s3 .level-editor-section input:focus,#s3 .level-editor-section textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+#s3 .level-gate-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#s3 .level-gate-option{display:flex;align-items:center;gap:8px;padding:13px 12px;border:1px solid color-mix(in srgb,var(--accent) 22%,white);border-radius:15px;background:rgba(255,255,255,.72);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
+#s3 .level-gate-option.active{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 10%,transparent)}
+#s3 .level-gate-option input{accent-color:var(--accent);margin:0}
+#s3 .level-price-wrap{margin-top:12px}
+#s3 .level-price-wrap small,#s3 .level-field-help{display:block;margin-top:6px;color:var(--muted,#927d89);font-size:11px;line-height:1.6}
+#s3 .level-media-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#s3 .level-media-button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 4px;border:1px solid color-mix(in srgb,var(--accent) 20%,white);border-radius:15px;background:linear-gradient(145deg,#fff,var(--soft));color:var(--ink);cursor:pointer}
+#s3 .level-media-button i{font-style:normal;font-size:22px;color:var(--accent)}
+#s3 .level-media-button b{font-size:11px}
+#s3 .level-media-button:active{transform:scale(.97)}
+#s3 .level-current-items{margin-top:12px}
+#s3 .level-page-nav{display:flex;gap:10px;margin-top:22px}
+#s3 .level-page-nav .btn{flex:1;min-width:0}
+#s3 .level-page-delete{border:0;background:transparent;color:var(--muted,#927d89);font-size:11px;padding:8px}
+#s3 .level-editor-hidden{display:none!important}
+@media(max-width:380px){#s3 .level-media-grid{gap:6px}#s3 .level-media-button{padding:12px 2px}#s3 .level-media-button b{font-size:10px}}
+</style>
+<script id="v149-one-level-per-page">
+(()=>{
+ 'use strict';
+ const card=document.querySelector('#s3 .builder-card');
+ if(!card)return;
+ // Keep existing level and item data structures so preview, save/restore and recipient-side flows remain compatible.
+ if(Array.isArray(window.levels)&&levels.length){
+   levels.forEach((l,i)=>{
+     l.name='第'+(i+1)+'关';
+     l.hint='';
+     l.question='';
+     l.answer='';
+     l.price=9.9;
+     l.gateMode='paid';
+   });
+ }
+ window.levelPageIndex=0;
+ window.setLevelGate=function(mode){
+   const l=levels[levelPageIndex];if(!l)return;
+   l.gateMode=mode;
+   document.querySelectorAll('#s3 .level-gate-option').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+   const quiz=document.getElementById('levelQuizFields'),paid=document.getElementById('levelPaidFields');
+   if(quiz)quiz.classList.toggle('level-editor-hidden',mode!=='quiz');
+   if(paid)paid.classList.toggle('level-editor-hidden',mode!=='paid');
+   const fallback=document.getElementById('levelFallbackPrice');
+   if(fallback)fallback.classList.toggle('level-editor-hidden',mode!=='quiz');
+ };
+ window.saveLevelPageFields=function(){
+   const l=levels[levelPageIndex];if(!l)return true;
+   const mode=l.gateMode||'paid';
+   const priceInput=document.getElementById('levelPagePrice');
+   const fallbackInput=document.getElementById('levelPageFallbackPrice');
+   const q=document.getElementById('levelPageQuestion');
+   const a=document.getElementById('levelPageAnswer');
+   if(mode==='paid'){
+     const p=Number(priceInput?.value||0);
+     if(!Number.isFinite(p)||p<=0){toast('请填写这一关的付费金额。');priceInput?.focus();return false}
+     l.price=p;l.question='';l.answer='';
+   }else{
+     const question=q?.value.trim()||'',answer=a?.value.trim()||'',fallback=Number(fallbackInput?.value||0);
+     if(!question){toast('先写下这一关要提出的问题。');q?.focus();return false}
+     if(!answer){toast('再填写这个问题的正确答案。');a?.focus();return false}
+     if(!Number.isFinite(fallback)||fallback<=0){toast('请设置答错三次后的付费解锁金额。');fallbackInput?.focus();return false}
+     l.question=question;l.answer=answer;l.price=fallback;
+   }
+   return true;
+ };
+ window.renderLevelPage=function(){
+   const l=levels[levelPageIndex];if(!l)return;
+   activeLevel=l.id;
+   const count=levels.length,idx=levelPageIndex+1;
+   card.innerHTML=`
+    <div class="level-page-head">
+      <span class="level-page-count"><b>${String(idx).padStart(2,'0')}</b> / ${String(count).padStart(2,'0')} 关</span>
+      <button type="button" class="level-page-delete" id="deleteCurrentLevel" ${count<=1?'hidden':''}>删除本关</button>
+    </div>
+    <h2 class="level-page-title">第 ${idx} 关</h2>
+    <p class="level-page-sub">每一关都是一个独立的小页面。设置这一关的解锁方式，再放入想分享的内容。</p>
+    <div class="level-editor-section">
+      <label class="level-editor-label" for="levelPageQuestion">这一关要提出什么问题？</label>
+      <textarea id="levelPageQuestion" maxlength="160" placeholder="例如：我们第一次见面，是在哪一天？">${escapeHtml(l.question||'')}</textarea>
+      <small class="level-field-help">如果选择答题解锁，这里填写对方需要回答的问题。</small>
+    </div>
+    <div class="level-editor-section">
+      <label class="level-editor-label" for="levelPageAnswer">填写正确答案</label>
+      <input id="levelPageAnswer" maxlength="100" placeholder="填写正确答案（仅创建者可见）" value="${escapeHtml(l.answer||'')}">
+    </div>
+    <div class="level-editor-section">
+      <span class="level-editor-label">选择这一关的解锁方式</span>
+      <div class="level-gate-options">
+        <label class="level-gate-option" data-mode="paid"><input type="radio" name="levelGate" value="paid" ${(l.gateMode||'paid')==='paid'?'checked':''}> 直接付费解锁</label>
+        <label class="level-gate-option" data-mode="quiz"><input type="radio" name="levelGate" value="quiz" ${l.gateMode==='quiz'?'checked':''}> 回答问题解锁</label>
+      </div>
+      <div id="levelPaidFields" class="level-price-wrap ${(l.gateMode||'paid')==='paid'?'':'level-editor-hidden'}">
+        <label class="level-editor-label" for="levelPagePrice">本关价格（元）</label>
+        <input id="levelPagePrice" type="number" min="0.01" max="99999" step="0.01" value="${Number(l.price||9.9)}" placeholder="例如：9.90">
+      </div>
+      <div id="levelQuizFields" class="level-price-wrap ${l.gateMode==='quiz'?'':'level-editor-hidden'}">
+        <small class="level-field-help">对方答对即可免费解锁；最多尝试 3 次。</small>
+      </div>
+      <div id="levelFallbackPrice" class="level-price-wrap ${l.gateMode==='quiz'?'':'level-editor-hidden'}">
+        <label class="level-editor-label" for="levelPageFallbackPrice">答错三次后的付费解锁金额（元）</label>
+        <input id="levelPageFallbackPrice" type="number" min="0.01" max="99999" step="0.01" value="${Number(l.price||9.9)}" placeholder="例如：9.90">
+      </div>
+    </div>
+    <div class="level-editor-section">
+      <span class="level-editor-label">给这一关添加内容</span>
+      <div class="level-media-grid">
+        <button type="button" class="level-media-button" onclick="addItem('文字','✎')"><i>✎</i><b>文字</b></button>
+        <button type="button" class="level-media-button" onclick="addItem('语音','♫')"><i>♫</i><b>语音</b></button>
+        <button type="button" class="level-media-button" onclick="addItem('照片','▧')"><i>▧</i><b>照片</b></button>
+        <button type="button" class="level-media-button" onclick="addItem('视频','▷')"><i>▷</i><b>视频</b></button>
+      </div>
+      <div id="items" class="level-current-items"></div>
+    </div>
+    <div id="levels" hidden></div>
+    <div class="level-page-nav">
+      <button type="button" class="btn ghost" id="levelPagePrev" ${idx===1?'disabled':''}>上一关</button>
+      <button type="button" class="btn" id="levelPageNext">${idx<count?'下一关　→':'＋ 添加下一关'}</button>
+    </div>
+    <button type="button" class="btn" id="levelPageFinish" style="width:100%;margin-top:11px">完成关卡设置，查看作品　♡</button>`;
+   card.querySelectorAll('.level-gate-option').forEach(el=>el.addEventListener('click',()=>setLevelGate(el.dataset.mode)));
+   document.getElementById('levelPagePrev').onclick=()=>{if(!saveLevelPageFields())return;levelPageIndex=Math.max(0,levelPageIndex-1);renderLevelPage()};
+   document.getElementById('levelPageNext').onclick=()=>{
+     if(!saveLevelPageFields())return;
+     if(levelPageIndex<levels.length-1){levelPageIndex++;renderLevelPage();return}
+     const nextId=nextLevelId++;
+     levels.push({id:nextId,name:'第'+(levels.length+1)+'关',price:9.9,hint:'',question:'',answer:'',gateMode:'paid'});
+     levelPageIndex=levels.length-1;activeLevel=nextId;renderLevelPage();toast('新的一关已经准备好 ♡');
+   };
+   document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;go(4)};
+   const del=document.getElementById('deleteCurrentLevel');
+   if(del)del.onclick=()=>{
+     if(levels.length<=1)return;
+     const id=l.id;levels=levels.filter(x=>x.id!==id);items=items.filter(x=>x.levelId!==id);
+     levelPageIndex=Math.min(levelPageIndex,levels.length-1);activeLevel=levels[levelPageIndex].id;renderLevelPage();
+   };
+   renderItems();
+   document.getElementById('progress').textContent='关卡设计　·　第 '+idx+' / '+count+' 关';
+ };
+ // This editor replaces the old compact creator area entirely; no feeling picker, card list or multi-step builder remains.
+ window.initBuilderFlow=function(){window.levelPageIndex=0;window.renderLevelPage()};
+ window.renderLevels=function(){const box=document.getElementById('levels');if(box)box.innerHTML=''};
+ window.go=window.go||go;
+ const originalGo=window.go;
+ window.go=function(n){if(n===3){document.getElementById('s'+current)?.classList.remove('active');current=3;document.getElementById('s3').classList.add('active');renderLevelPage();return}return originalGo.call(this,n)};
+ window.initBuilderFlow();
+})();
+</script>
+
 </body></html>
