@@ -854,7 +854,7 @@ function renderRecipientChapterModal(){
    <div class="recipient-modal-actions"><button class="btn ghost" onclick="recipientNextLevel()">${recipientLevelIndex<levels.length-1?'继续下一关':'完成这段旅程　♡'}</button></div>`;
  }
  let modal=stage.querySelector('.recipient-chapter-modal');if(!modal){modal=document.createElement('div');modal.className='recipient-chapter-modal';stage.appendChild(modal)}
- const modalTheme=['rose','dream','gold','night'].includes(l.theme)?l.theme:'rose';
+ const modalTheme=['rose','dream','gold','night'].includes(selectedTheme)?selectedTheme:'rose';
  const modalPalettes={
   rose:['#fff7f8','#fcecef','#704d59','#ce8298','#bd718b','#fff0f4','#f7d9e4'],
   dream:['#f6f5ff','#e9e6fb','#514b70','#9b8bd0','#7868b6','#f0edff','#dcd5f5'],
@@ -4340,6 +4340,24 @@ window.clearRecipientDelivery=function(){
 @keyframes v162AtmosphereBreathe{0%,100%{opacity:.58;transform:translateX(-50%) scale(.94)}50%{opacity:.9;transform:translateX(-50%) scale(1.08)}}
 @keyframes v162AtmosphereTwinkle{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:.62;transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){#recipientDemo:before,#recipientDemo:after{animation:none!important}}
+</style>
+
+<style id="v163-recipient-card-motion-and-theme-fix">
+/* V163：关卡卡片更明确的上下呼吸跳动；章节弹层强制沿用创建者所选主题 */
+#recipientStage .recipient-list .recipient-chapter-wrap{animation:v163ChapterFloat 2.55s cubic-bezier(.42,0,.58,1) infinite!important;transform-origin:50% 55%;will-change:transform;}
+#recipientStage .recipient-list .recipient-chapter-wrap:nth-child(2n){animation-delay:-1.25s!important;}
+#recipientStage .recipient-list .recipient-chapter-wrap:nth-child(3n){animation-delay:-2.05s!important;}
+#recipientStage .recipient-list .recipient-chapter-wrap .recipient-level{transition:box-shadow .3s ease,filter .3s ease!important;}
+#recipientStage .recipient-list .recipient-chapter-wrap:active{animation-play-state:paused!important;}
+@keyframes v163ChapterFloat{0%,100%{transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 5px 9px rgba(80,50,75,.08))}50%{transform:translate3d(0,-12px,0) scale(1.018);filter:drop-shadow(0 15px 18px rgba(80,50,95,.2))}}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-panel{background:linear-gradient(155deg,#242946 0%,#171b35 100%)!important;border-color:#766a9d!important;color:#f7eefa!important;box-shadow:0 24px 72px rgba(5,8,24,.58),inset 0 1px 0 rgba(220,210,255,.16)!important;}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-title,#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-intro,#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-note,#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-disclaimer{color:#f0eaff!important;}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-note,#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-question-card,#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-qr-card,#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-price{background:rgba(61,65,105,.72)!important;border-color:rgba(191,174,231,.3)!important;color:#f5efff!important;}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-theme-pill{background:rgba(126,105,170,.3)!important;color:#eadcff!important;}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="night"] .recipient-modal-close{background:rgba(57,61,98,.9)!important;color:#eadcff!important;border-color:#8175aa!important;}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="dream"] .recipient-modal-panel{background:linear-gradient(155deg,#f7f5ff,#e8e3fb)!important;color:#514b70!important;}
+#recipientStage .recipient-chapter-modal[data-chapter-theme="gold"] .recipient-modal-panel{background:linear-gradient(155deg,#fffaf0,#f3e6ca)!important;color:#725a37!important;}
+@media(prefers-reduced-motion:reduce){#recipientStage .recipient-list .recipient-chapter-wrap{animation:none!important;will-change:auto}}
 </style>
 </body></html>
 <style id="v156-level-question-glow-and-post-chapter-payment">
