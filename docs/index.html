@@ -284,7 +284,18 @@ lavender:['#faf6ff','#eee4f8','#665274','#b18acb','#9168ac','#f5edfb','#e6d4f2',
 ocean:['#f1fbfc','#dff2f3','#41656b','#73aeb2','#4b8991','#e5f6f6','#c9e9e9','像海风轻轻吹过，清透、安静，让心意有一种被拥抱的松弛感。'],
 night:['#171b35','#25294a','#f7eefa','#d6a6dc','#a77bc1','#343452','#7b649c','像在星夜里拆开一封只属于你的信，神秘、深情，每一点微光都很珍贵。']};
 let t=themes[name];document.querySelector('.app').dataset.theme=name;['--bg1','--bg2','--ink','--accent','--accent2','--soft','--glow'].forEach((v,i)=>document.documentElement.style.setProperty(v,t[i]));document.querySelectorAll('.theme-chip').forEach(x=>x.classList.toggle('active',x===el));document.getElementById('themeNote').textContent=t[7];document.querySelector('meta[name="theme-color"]').content=t[0];document.querySelector('.app').classList.remove('theme-pulse');impact();}
-function pickMode(el){document.querySelectorAll('#modes .choice').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');mode=el.dataset.mode;let presets={letter:{copy:'已为你安排：温柔开场 → 共同回忆 → 留给他的一句话。每一关都可以改名、加内容或删除。',levels:[['温柔开场','先让他感受到：你一直把他放在心上。'],['共同回忆','把你们一起经历过的珍贵瞬间收藏起来。'],['留给他的话','把最想说、平时不容易说出口的话放在最后。']],items:[['文字','我想先认真地告诉你：有你在的日子，我一直记得。',0],['照片','挑一张你们最有故事的照片。',1],['文字','把最重要的那句话，留在旅程的最后。',2]]},surprise:{copy:'已为你安排：留下线索 → 打开彩蛋 → 最终揭晓。每一关会更接近惊喜本身。',levels:[['神秘线索','先给一点提示，让他开始好奇。'],['中途彩蛋','藏一份意想不到的小惊喜。'],['最终揭晓','把真正准备的礼物或心意留在最后。']],items:[['小惊喜','这里藏着一个线索，猜猜下一步是什么？',0],['照片','放一张能暗示惊喜的照片。',1],['小惊喜','现在，真正的惊喜要揭晓啦。',2]]},play:{copy:'已为你安排：轻松热身 → 一起选择 → 专属回应。让他不只是看，也能参与进来。',levels:[['轻松热身','用一个没有压力的小问题开启互动。'],['一起选择','让他做一个选择，决定接下来的体验。'],['专属回应','根据他的选择，给他一份回应或彩蛋。']],items:[['互动问题','今天想先听我说，还是先回答一个小问题？',0],['互动问题','如果现在可以选一个约会场景，你会选哪里？',1],['小惊喜','谢谢你认真参与，这一份回应是专门给你的。',2]]}};let p=presets[mode];levels=p.levels.map((x,i)=>({id:i+1,name:x[0],price:0,hint:x[1],question:'',answer:''}));nextLevelId=4;activeLevel=1;items=p.items.map(x=>({type:x[0],text:x[1],name:'',levelId:x[2]+1}));renderLevels();renderItems();document.getElementById('activeLevelHint').textContent='已为你选中「'+levels[0].name+'」。你可以直接修改示例，也可以从下面添加自己的内容。';document.getElementById('modeResult').textContent=p.copy;let beats={letter:[['✉','温柔开场','先说心里话'],['▧','共同回忆','放进珍藏瞬间'],['♡','留给他的话','把心意落在最后']],surprise:[['⌕','神秘线索','先留一点悬念'],['✧','中途彩蛋','给他意外发现'],['🎁','最终揭晓','让惊喜完整出现']],play:[['☼','轻松热身','一个轻问题'],['↗','一起选择','让他参与决定'],['♡','专属回应','根据选择回应']]};document.getElementById('modeStory').innerHTML=beats[mode].map(b=>`<div class="mode-beat"><i>${b[0]}</i><b>${b[1]}</b><small>${b[2]}</small></div>`).join('');document.getElementById('modeStory').classList.remove('active');void document.getElementById('modeStory').offsetWidth;document.getElementById('modeStory').classList.add('active');;burst();}
+function pickMode(el){
+ document.querySelectorAll('#modes .choice').forEach(x=>x.classList.remove('selected'));
+ if(el)el.classList.add('selected');
+ mode=el?.dataset.mode||'letter';
+ const first=levels[0]||{id:1};
+ levels=[{id:first.id||1,name:first.name||'第一关',price:Number(first.price??9.9),hint:'',question:'',answer:'',gateMode:first.gateMode||'paid'}];
+ activeLevel=levels[0].id;nextLevelId=Math.max(1,Number(activeLevel)||1)+1;items=items.filter(x=>x.levelId===activeLevel);
+ if(typeof renderLevels==='function')renderLevels();if(typeof renderItems==='function')renderItems();
+ const result=document.getElementById('modeResult');if(result)result.textContent='已选择创作方向。关卡由你逐个添加，不会自动生成。';
+ const story=document.getElementById('modeStory');if(story)story.innerHTML='';
+ if(typeof burst==='function')burst();
+}
 function quickLevel(name,hint,el){document.querySelectorAll('.feeling').forEach(x=>x.setAttribute('aria-pressed','false'));el.setAttribute('aria-pressed','true');let l=levels.find(x=>x.name===name);if(l){activeLevel=l.id;renderLevels();renderItems();}else{levels.push({id:nextLevelId++,name,price:0,hint});activeLevel=levels[levels.length-1].id;renderLevels();renderItems();}document.getElementById('activeLevelHint').textContent='现在正在设计「'+name+'」：'+hint+' 下面选一种内容添加进去。';document.getElementById('levels').scrollIntoView({behavior:'smooth',block:'nearest'});reward();toast('第一份心意已经有了雏形 ♡');}
 function burst(){for(let i=0;i<9;i++){setTimeout(()=>{let e=document.createElement('span');e.className='spark';e.textContent=['✦','♡','✧','✿'][Math.floor(Math.random()*4)];e.style.left=(12+Math.random()*76)+'%';e.style.top=(20+Math.random()*58)+'%';e.style.fontSize=(14+Math.random()*17)+'px';document.getElementById('stage').appendChild(e);setTimeout(()=>e.remove(),1000)},i*45)}}
 function readImage(input,target){let f=input.files[0];if(!f)return;if(target==='payPreview'){handlePaymentQR(input);return}if(!f.type||!f.type.startsWith('image/')){toast('请选择一张图片');input.value='';return}const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{try{const max=1200,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(image,0,0,canvas.width,canvas.height);coverData=canvas.toDataURL('image/jpeg',.78);const img=document.getElementById(target);if(img){img.src=coverData;img.hidden=false}persistProject?.();toast('封面已添加，男生预演时也会展示 ♡')}catch(e){coverData=reader.result;const img=document.getElementById(target);if(img){img.src=coverData;img.hidden=false}}};image.onerror=()=>toast('图片读取失败，请换一张试试');image.src=reader.result};reader.onerror=()=>toast('图片读取失败，请重试');reader.readAsDataURL(f)}
@@ -483,19 +494,31 @@ window.addEventListener('DOMContentLoaded',()=>{document.querySelector('.app').d
  document.addEventListener('focusout',e=>{if(textFieldIds.includes(e.target.id))flushTextSave()});
  syncPaymentQRUI();
  let tools=$('s5')?.querySelector('.card');if(tools&&!$('projectTools')){let row=document.createElement('div');row.id='projectTools';row.innerHTML='<button type="button" onclick="exportProject()">下载完整作品备份</button><button type="button" onclick="document.getElementById(\'importProjectFile\').click()">恢复作品备份</button><button type="button" onclick="go(4)">返回完整预览</button><input id="importProjectFile" type="file" accept="application/json,.json" hidden>';tools.appendChild(row);$('importProjectFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importProject(f);e.target.value=''})}
- window.addEventListener('DOMContentLoaded',()=>{try{let saved=JSON.parse(localStorage.getItem('heartStudioV1Project')||'null');if(!saved)return;if(saved.levels?.length)levels=saved.levels;if(saved.items)items=saved.items;
- // V155: migrate older multi-chapter starter projects to a clean first chapter exactly once.
- // Keep a local safety copy of the previous extra chapters before hiding them from the new workflow.
- if(saved.chapterInitVersion!==155){
-   if(levels.length>1){
-     try{localStorage.setItem('heartStudioV155LegacyChapterBackup',JSON.stringify({levels:levels.slice(1),items:items.filter(x=>levels.slice(1).some(l=>l.id===x.levelId)),savedAt:new Date().toISOString()}))}catch(e){}
-     const first=levels[0];levels=[first];items=items.filter(x=>x.levelId===first.id);
-     activeLevel=first.id;nextLevelId=Math.max(1,Number(first.id)||1)+1;
+ window.addEventListener('DOMContentLoaded',()=>{try{let saved=JSON.parse(localStorage.getItem('heartStudioV1Project')||'null');if(!saved)return;
+ if(saved.levels?.length)levels=saved.levels;if(saved.items)items=saved.items;
+ // V156: remove only untouched, known starter chapters; preserve chapters with real user content.
+ const starterNames=new Set(['温柔开场','共同回忆','留给他的话','神秘线索','中途彩蛋','最终揭晓','轻松热身','一起选择','专属回应','新的一关']);
+ if(saved.chapterInitVersion!==156){
+   const extras=levels.slice(1);
+   const stale=extras.length>0&&extras.every(l=>{
+     const name=String(l.name||'').trim();
+     const linked=items.filter(x=>x.levelId===l.id);
+     const sampleTexts=['我想先认真地告诉你：有你在的日子，我一直记得。','挑一张你们最有故事的照片。','把最重要的那句话，留在旅程的最后。','这里藏着一个线索，猜猜下一步是什么？','放一张能暗示惊喜的照片。','现在，真正的惊喜要揭晓啦。','今天想先听我说，还是先回答一个小问题？','如果现在可以选一个约会场景，你会选哪里？','谢谢你认真参与，这一份回应是专门给你的。'];
+     const hasRealContent=!!String(l.question||'').trim()||!!String(l.answer||'').trim()||linked.some(x=>!sampleTexts.includes(String(x.text||'').trim()));
+     const isTemplateName=starterNames.has(name)||/^第\\s*[一二三四五六七八九十\\d]+\\s*关$/.test(name);
+     return isTemplateName&&!hasRealContent&&[0,9.9].includes(Number(l.price||0));
+   });
+   if(stale){
+     try{localStorage.setItem('heartStudioV156LegacyChapterBackup',JSON.stringify({levels:extras,items:items.filter(x=>extras.some(l=>l.id===x.levelId)),savedAt:new Date().toISOString()}))}catch(e){}
+     const first=levels[0];levels=[first];items=items.filter(x=>x.levelId===first.id);activeLevel=first.id;nextLevelId=Math.max(1,Number(first.id)||1)+1;
    }
-   saved.chapterInitVersion=155;saved.levels=levels;saved.items=items;saved.activeLevel=activeLevel;saved.nextLevelId=nextLevelId;
+   saved.chapterInitVersion=156;saved.levels=levels;saved.items=items;saved.activeLevel=activeLevel;saved.nextLevelId=nextLevelId;
    try{localStorage.setItem('heartStudioV1Project',JSON.stringify(saved))}catch(e){}
  }
- window.levelPageIndex=0;if(saved.activeLevel)activeLevel=saved.activeLevel;if(saved.nextLevelId)nextLevelId=saved.nextLevelId;if(saved.mode)mode=saved.mode;if(saved.payData){payData=saved.payData;const qr=$('payPreview');if(qr)qr.src=payData;syncPaymentQRUI()}if(saved.coverData){coverData=saved.coverData;const cover=$('coverPreview');if(cover){cover.src=coverData;cover.hidden=false}}['work','author','recipient','intro'].forEach(k=>{if(saved[k]!==undefined&&$(k))$(k).value=saved[k]});try{let draft=JSON.parse(localStorage.getItem('heartStudioV1TextDraft')||'null');if(draft)['work','author','recipient','intro'].forEach(k=>{if(draft[k]!==undefined&&$(k))$(k).value=draft[k]})}catch(e){}if(saved.theme&&typeof setTheme==='function'){let safeTheme=['rose','dream','gold','night'].includes(saved.theme)?saved.theme:'rose';let chip=document.querySelector('.theme-chip[data-theme="'+safeTheme+'"]');setTheme(safeTheme,chip)}renderLevels();renderItems();toast('已恢复上次保存在本机的创作内容 ♡')}catch(e){console.warn('restore skipped',e)}});
+ if(saved.activeLevel)activeLevel=saved.activeLevel;
+ if(!levels.some(l=>l.id===activeLevel))activeLevel=levels[0]?.id||1;
+ window.levelPageIndex=Math.max(0,levels.findIndex(l=>l.id===activeLevel));
+ if(saved.nextLevelId)nextLevelId=saved.nextLevelId;if(saved.mode)mode=saved.mode;if(saved.payData){payData=saved.payData;const qr=$('payPreview');if(qr)qr.src=payData;syncPaymentQRUI()}if(saved.coverData){coverData=saved.coverData;const cover=$('coverPreview');if(cover){cover.src=coverData;cover.hidden=false}}['work','author','recipient','intro'].forEach(k=>{if(saved[k]!==undefined&&$(k))$(k).value=saved[k]});try{let draft=JSON.parse(localStorage.getItem('heartStudioV1TextDraft')||'null');if(draft)['work','author','recipient','intro'].forEach(k=>{if(draft[k]!==undefined&&$(k))$(k).value=draft[k]})}catch(e){}if(saved.theme&&typeof setTheme==='function'){let safeTheme=['rose','dream','gold','night'].includes(saved.theme)?saved.theme:'rose';let chip=document.querySelector('.theme-chip[data-theme="'+safeTheme+'"]');setTheme(safeTheme,chip)}renderLevels();renderItems();toast('已恢复上次保存在本机的创作内容 ♡')}catch(e){console.warn('restore skipped',e)}});
  window.addEventListener('beforeunload',()=>{cancelDraftSave();if(projectSaveTimer!==null)clearTimeout(projectSaveTimer);if(projectSaveIdle!==null&&'cancelIdleCallback' in window)cancelIdleCallback(projectSaveIdle);persistNow()});window.addEventListener('pagehide',()=>{cancelDraftSave();if(projectSaveTimer!==null)clearTimeout(projectSaveTimer);if(projectSaveIdle!==null&&'cancelIdleCallback' in window)cancelIdleCallback(projectSaveIdle);persistNow()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(projectSaveTimer!==null){clearTimeout(projectSaveTimer);projectSaveTimer=null}if(projectSaveIdle!==null&&'cancelIdleCallback' in window){cancelIdleCallback(projectSaveIdle);projectSaveIdle=null}persistNow()}});
 })();
 </script>
@@ -700,7 +723,7 @@ function renderRecipientStep(immediate=false){
  const safeLevels=Array.isArray(levels)&&levels.length?levels:[{id:1,name:'第一份心意',price:0,hint:'从这里开始，慢慢走进这份心意。'}];
  if(recipientStep===2||recipientStep===3){applyRecipientLevelTheme(safeLevels[recipientLevelIndex]||safeLevels[0])}else{applyRecipientLevelTheme({theme:document.querySelector('.app')?.dataset.theme||'rose'})}
  if(recipientStep===0){box.innerHTML=`<div class="recipient-envelope">♡</div><div class="recipient-kicker">A LITTLE NOTE FOR YOU</div><h1 class="recipient-title">${who}，<br><em>${title}</em></h1>${coverData?`<div class="recipient-cover-photo"><img src="${coverData}" alt="这份心意的封面照片"></div>`:''}<p class="recipient-copy">${intro}</p><div class="recipient-actions"><button class="btn" id="recipientOpenHeart" onclick="recipientOpenBurst()">打开这份心意　♡</button></div><div class="recipient-foot">一份为你准备的专属邀请</div>`;}
- else if(recipientStep===1){let rows=safeLevels.map((l,i)=>{let paid=Number(l.price)>0,unlocked=!paid||recipientUnlocked.has(l.id);const previews=(items||[]).filter(x=>x.levelId===l.id);const blur=previews.length?previews.slice(0,4).map((x,j)=>{const kind=({'照片':'photo','文字':'text','语音':'voice','视频':'video'}[x.type]||'text');const label=escapeHtml(x.text||x.name||'');if(kind==='photo')return `<span class="recipient-blur-piece photo recipient-teaser-photo" data-blob-key="${escapeHtml(x.blobKey||'')}"><span class="recipient-photo-loading">正在展开照片…</span></span>`;if(kind==='voice')return `<span class="recipient-blur-piece voice recipient-teaser-voice" aria-hidden="true"><span class="voice-play-mark">▶</span><span class="voice-wave">${Array.from({length:23},(_,k)=>`<i style="--bar:${[8,14,10,19,13,22,11,17,8,20,13,24,10,17,12,21,9,16,12,22,8,15,11][k]}px"></i>`).join('')}</span><small>语音心意</small></span>`;if(kind==='text'){const raw=(x.text||x.name||'有一段话想对你说').replace(/\s+/g,' ');const lines=raw.match(/.{1,18}/g)||[raw];return `<span class="recipient-blur-piece text recipient-teaser-text"><span class="teaser-text-lines">${lines.slice(0,4).map(t=>`<b>${escapeHtml(t)}</b>`).join('')}</span></span>`;}return `<span class="recipient-blur-piece video"><i>▶</i><b>${label||'一段影像'}</b></span>`}).join(''):'<span class="recipient-blur-piece text"><i>✧</i><b>等待她放入心意</b></span>';return `<div class="recipient-chapter-wrap"><button class="recipient-level ${unlocked?'is-open':'is-locked'}" onclick="openRecipientLevel(${i})"><span class="chapter-card-head"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="level-copy"><strong>${escapeHtml(l.name||'一份心意')}</strong><small>${escapeHtml(l.hint||'为你准备的一段小旅程')}</small></span><span class="recipient-theme-label">${({rose:'🌷 粉雾',dream:'🌙 月光',gold:'✨ 鎏金',night:'🌌 星空'})[l.theme]||'♡ 专属主题'}</span></span><span class="recipient-level-teaser ${unlocked?'teaser-open':''}">${blur}</span><span class="chapter-card-price">${unlocked?(paid?'已解锁　✓':'免费开启　›'):'🔒　¥'+Number(l.price).toFixed(2)}</span></button></div>`}).join('');box.innerHTML=`<div class="recipient-love-sparkles" aria-hidden="true"><span>♡</span><i>✦</i><span>♥</span><i>✧</i><span>♡</span><b>❀</b><span>♥</span><i>✦</i><span>♡</span></div><div class="recipient-kicker">YOUR LITTLE JOURNEY</div><h1 class="recipient-title">一段为你准备的<br><em>心意旅程</em></h1><div class="recipient-list">${rows}</div><div class="recipient-swipe-cue"><span>‹</span> 左右滑动查看更多 <span>›</span></div><div class="recipient-foot">🔒 标有价格的章节需单独解锁 · 仅为交互演示</div>`;setTimeout(hydrateRecipientTeasers,0);}
+ else if(recipientStep===1){let rows=safeLevels.map((l,i)=>{let paid=Number(l.price)>0,unlocked=!paid||recipientUnlocked.has(l.id);const previews=(items||[]).filter(x=>x.levelId===l.id);const blur=previews.length?previews.slice(0,4).map((x,j)=>{const kind=({'照片':'photo','文字':'text','语音':'voice','视频':'video'}[x.type]||'text');const label=escapeHtml(x.text||x.name||'');if(kind==='photo')return `<span class="recipient-blur-piece photo recipient-teaser-photo" data-blob-key="${escapeHtml(x.blobKey||'')}"><span class="recipient-photo-loading">正在展开照片…</span></span>`;if(kind==='voice')return `<span class="recipient-blur-piece voice recipient-teaser-voice" aria-hidden="true"><span class="voice-play-mark">▶</span><span class="voice-wave">${Array.from({length:23},(_,k)=>`<i style="--bar:${[8,14,10,19,13,22,11,17,8,20,13,24,10,17,12,21,9,16,12,22,8,15,11][k]}px"></i>`).join('')}</span><small>语音心意</small></span>`;if(kind==='text'){const raw=(x.text||x.name||'有一段话想对你说').replace(/\s+/g,' ');const lines=raw.match(/.{1,18}/g)||[raw];return `<span class="recipient-blur-piece text recipient-teaser-text"><span class="teaser-text-lines">${lines.slice(0,4).map(t=>`<b>${escapeHtml(t)}</b>`).join('')}</span></span>`;}return `<span class="recipient-blur-piece video"><i>▶</i><b>${label||'一段影像'}</b></span>`}).join(''):'<span class="recipient-blur-piece text"><i>✧</i><b>等待她放入心意</b></span>';return `<div class="recipient-chapter-wrap"><button class="recipient-level ${unlocked?'is-open':'is-locked'}" onclick="openRecipientLevel(${i})"><span class="chapter-card-head"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="level-copy"><strong>${escapeHtml(l.name||'一份心意')}</strong><span class="recipient-level-question">${escapeHtml(l.question||l.hint||'为你准备的一段小旅程')}</span></span><span class="recipient-theme-label">${({rose:'🌷 粉雾',dream:'🌙 月光',gold:'✨ 鎏金',night:'🌌 星空'})[l.theme]||'♡ 专属主题'}</span></span><span class="recipient-level-teaser ${unlocked?'teaser-open':''}">${blur}</span><span class="chapter-card-price">${unlocked?(paid?'已解锁　✓':'免费开启　›'):'🔒　¥'+Number(l.price).toFixed(2)}</span></button></div>`}).join('');box.innerHTML=`<div class="recipient-love-sparkles" aria-hidden="true"><span>♡</span><i>✦</i><span>♥</span><i>✧</i><span>♡</span><b>❀</b><span>♥</span><i>✦</i><span>♡</span></div><div class="recipient-kicker">YOUR LITTLE JOURNEY</div><h1 class="recipient-title">一段为你准备的<br><em>心意旅程</em></h1><div class="recipient-list">${rows}</div><div class="recipient-swipe-cue"><span>‹</span> 左右滑动查看更多 <span>›</span></div><div class="recipient-foot">🔒 标有价格的章节需单独解锁 · 仅为交互演示</div>`;setTimeout(hydrateRecipientTeasers,0);}
  else if(recipientStep===2){const l=safeLevels[recipientLevelIndex]||safeLevels[0];const paid=Number(l.price)>0,unlocked=recipientUnlocked.has(l.id)||(!l.question&&!paid);if(paid&&!unlocked){recipientStep=3;return renderRecipientStep(immediate)}const content=(items||[]).filter(x=>x.levelId===l.id);recipientDeliveryItems=content;recipientDeliveryIndex=0;box.innerHTML=`<div class="recipient-kicker">CHAPTER ${recipientLevelIndex+1} · UNLOCKED</div><div class="recipient-unlocked-mark">✧</div><h1 class="recipient-title">${escapeHtml(l.name||'这一份心意')}</h1><p class="recipient-copy">${escapeHtml(l.hint||'她为你准备的内容，会按顺序一份一份送到你面前。')}</p><div class="recipient-delivery-progress" id="recipientDeliveryProgress">正在为你展开这份心意</div><div class="recipient-delivery-slot" id="recipientDeliverySlot"><div class="recipient-content-item">${content.length?'正在准备第一份内容…':'这一关还没有添加内容。'}</div></div><div class="recipient-delivery-controls" id="recipientDeliveryControls"><button class="btn ghost" id="recipientPrev" onclick="recipientShowDelivery(recipientDeliveryIndex-1,true)" disabled>上一份</button><button class="btn" id="recipientNext" onclick="recipientShowDelivery(recipientDeliveryIndex+1,true)">下一份　→</button></div><div class="recipient-actions"><button class="btn ghost" onclick="recipientStep=1;clearRecipientDelivery();renderRecipientStep()">返回关卡列表</button><button class="btn ghost" onclick="recipientNextLevel()">${recipientLevelIndex<safeLevels.length-1?'继续下一关':'完成这段旅程　♡'}</button></div>`;if(content.length) setTimeout(()=>recipientShowDelivery(0,false),30);else document.getElementById('recipientDeliveryControls').style.display='none';}
  else if(recipientStep===3){
  const l=safeLevels[recipientLevelIndex]||safeLevels[0],tries=recipientAttempts[l.id]||0,hasQuestion=!!(l.question&&l.answer),exhausted=tries>=3;
@@ -908,8 +931,8 @@ function recipientNextLevel(){const total=(levels&&levels.length)||1;if(recipien
 <script id="v48-recipient-theme-bridge">
 function applyRecipientLevelTheme(level){
  const demo=document.getElementById('recipientDemo');if(!demo)return;
- const t=['rose','dream','gold','night'].includes(level?.theme)?level.theme:(document.querySelector('.app')?.dataset.theme||'rose');
- demo.dataset.levelTheme=t;
+ const selected=document.querySelector('.app')?.dataset.theme||'rose';
+ demo.dataset.levelTheme=['rose','dream','gold','night'].includes(selected)?selected:'rose';
 }
 </script>
 
@@ -4130,7 +4153,7 @@ window.clearRecipientDelivery=function(){
      levelPageIndex=levels.length-1;activeLevel=id;window.persistProject?.();renderLevelPage();
      document.getElementById('s3').scrollTo({top:0,behavior:'smooth'});toast('第 '+levels.length+' 关已创建，可以继续设置了 ♡');
    };
-   document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;window.persistProject?.();toast('关卡设置已保存，正在生成作品预览。');go(4)};
+   document.getElementById('levelPageFinish').onclick=()=>{if(!saveLevelPageFields())return;window.persistProject?.();if(levels.some(x=>Number(x.price)>0)){window.renderLevelPaymentStep()}else{toast('关卡设置已保存，正在生成作品预览。');go(4)}};
    const del=document.getElementById('deleteCurrentLevel');
    if(del)del.onclick=()=>{
      if(levels.length<=1)return;
@@ -4139,6 +4162,27 @@ window.clearRecipientDelivery=function(){
    };
    renderItems();
    document.getElementById('progress').textContent='关卡设计　·　第 '+idx+' / '+count+' 关';
+ };
+
+ window.renderLevelPaymentStep=function(){
+   card.innerHTML=[
+    '<div class="level-payment-step">',
+    '<div class="level-page-count"><b>最后一步</b> / 收款设置</div>',
+    '<h2 class="level-page-title">所有关卡已设置完成</h2>',
+    '<p class="level-page-sub">现在再上传收款码。之后男生遇到需要付费解锁的关卡时，就会看到这张码。</p>',
+    '<div class="level-payment-panel"><div class="level-payment-icon">▦</div><h3>上传你的收款码</h3>',
+    '<p>支持微信或支付宝个人收款码，PNG、JPG、WEBP，建议使用清晰原图。</p>',
+    '<input type="file" id="payFile" accept="image/png,image/jpeg,image/webp" hidden onchange="handlePaymentQR(this)">',
+    '<div id="payEmpty" class="flow-qr-empty"><b>还没有上传收款码</b><small>收款码只在全部关卡设置完成后上传</small><button type="button" onclick="document.getElementById(\'payFile\').click()">选择收款码图片</button></div>',
+    '<div id="payFilled" class="flow-qr-filled" hidden><img id="payPreview" alt="已上传的收款二维码"><b>♡ 收款码已上传</b><div class="flow-qr-actions"><button type="button" onclick="document.getElementById(\'payFile\').click()">更换</button><button type="button" onclick="removePaymentQR()">移除</button></div></div>',
+    '<small class="flow-qr-foot">这里只展示收款码，不会自动验证到账。请只上传你本人有权使用的收款码。</small></div>',
+    '<div class="level-page-nav level-page-actions"><button type="button" class="btn ghost" id="levelPaymentBack">返回最后一关</button><button type="button" class="btn" id="levelPaymentDone">保存并查看作品</button></div>',
+    '<button type="button" class="btn ghost" id="levelPaymentSkip" style="width:100%;margin-top:10px">暂时跳过，先看预览</button></div>'
+   ].join('');
+   syncPaymentQRUI();
+   document.getElementById('levelPaymentBack').onclick=()=>window.renderLevelPage();
+   document.getElementById('levelPaymentDone').onclick=()=>{if(!payData){toast('请先上传收款码，或选择暂时跳过。');return}window.persistProject?.();toast('收款码已保存，正在生成作品预览。');go(4)};
+   document.getElementById('levelPaymentSkip').onclick=()=>{window.persistProject?.();toast('已暂时跳过收款码设置。');go(4)};
  };
  // This editor replaces the old compact creator area entirely; no feeling picker, card list or multi-step builder remains.
  window.initBuilderFlow=function(){window.levelPageIndex=0;window.renderLevelPage()};
@@ -4259,3 +4303,27 @@ window.clearRecipientDelivery=function(){
 }
 </style>
 </body></html>
+<style id="v156-level-question-glow-and-post-chapter-payment">
+#recipientStage .recipient-level .recipient-level-question{
+ display:block!important;margin-top:7px!important;max-width:100%!important;
+ color:var(--accent2)!important;font-size:13px!important;font-weight:800!important;
+ line-height:1.65!important;letter-spacing:.025em!important;white-space:normal!important;
+ text-shadow:0 0 4px var(--glow),0 0 10px color-mix(in srgb,var(--accent) 55%,transparent),0 0 18px color-mix(in srgb,var(--accent) 28%,transparent)!important;
+ animation:v156QuestionShimmer 2.6s ease-in-out infinite!important;
+}
+@keyframes v156QuestionShimmer{
+ 0%,100%{opacity:.88;text-shadow:0 0 4px var(--glow),0 0 9px color-mix(in srgb,var(--accent) 35%,transparent)}
+ 50%{opacity:1;text-shadow:0 0 7px var(--glow),0 0 15px color-mix(in srgb,var(--accent) 75%,transparent),0 0 24px color-mix(in srgb,var(--accent) 38%,transparent)}
+}
+#s3 .level-payment-step{width:100%;max-width:560px;margin:12px auto 0;text-align:left}
+#s3 .level-payment-panel{margin:22px 0 12px;padding:24px 18px;border:1px solid color-mix(in srgb,var(--accent) 26%,white);background:linear-gradient(145deg,color-mix(in srgb,var(--bg1) 88%,white),var(--soft));text-align:center}
+#s3 .level-payment-icon{font-size:34px;color:var(--accent);text-shadow:0 0 16px var(--glow)}
+#s3 .level-payment-panel h3{margin:8px 0;color:var(--ink);font-size:17px}
+#s3 .level-payment-panel p{font-size:12px;line-height:1.8;color:var(--muted);margin:8px 0 17px}
+#s3 .level-payment-panel .flow-qr-empty,#s3 .level-payment-panel .flow-qr-filled{margin:0 auto}
+#s3 .level-payment-panel .flow-qr-filled img{display:block;max-width:100%;max-height:260px;object-fit:contain;margin:0 auto 10px}
+#s3 .level-payment-panel .flow-qr-foot{display:block;margin-top:14px;font-size:10px;line-height:1.7;color:var(--muted)}
+#s3 .level-payment-step .level-page-actions{margin-top:20px!important}
+@media(prefers-reduced-motion:reduce){#recipientStage .recipient-level .recipient-level-question{animation:none!important}}
+</style>
+
