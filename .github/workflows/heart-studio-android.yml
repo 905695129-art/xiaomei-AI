@@ -38,6 +38,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Run Android emulator smoke tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: cd heart-studio-android && gradle --no-daemon --stacktrace :app:connectedDebugAndroidTest
+
       - name: Build debug APK
         working-directory: heart-studio-android
         run: gradle --no-daemon --stacktrace :app:assembleDebug
