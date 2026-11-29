@@ -483,7 +483,24 @@ window.addEventListener('DOMContentLoaded',()=>{document.querySelector('.app').d
  document.addEventListener('focusout',e=>{if(textFieldIds.includes(e.target.id))flushTextSave()});
  syncPaymentQRUI();
  let tools=$('s5')?.querySelector('.card');if(tools&&!$('projectTools')){let row=document.createElement('div');row.id='projectTools';row.innerHTML='<button type="button" onclick="exportProject()">下载完整作品备份</button><button type="button" onclick="document.getElementById(\'importProjectFile\').click()">恢复作品备份</button><button type="button" onclick="go(4)">返回完整预览</button><input id="importProjectFile" type="file" accept="application/json,.json" hidden>';tools.appendChild(row);$('importProjectFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importProject(f);e.target.value=''})}
- window.addEventListener('DOMContentLoaded',()=>{try{let saved=JSON.parse(localStorage.getItem('heartStudioV1Project')||'null');if(!saved)return;if(saved.levels?.length)levels=saved.levels;if(saved.items)items=saved.items;if(saved.activeLevel)activeLevel=saved.activeLevel;if(saved.nextLevelId)nextLevelId=saved.nextLevelId;if(saved.mode)mode=saved.mode;if(saved.payData){payData=saved.payData;const qr=$('payPreview');if(qr)qr.src=payData;syncPaymentQRUI()}if(saved.coverData){coverData=saved.coverData;const cover=$('coverPreview');if(cover){cover.src=coverData;cover.hidden=false}}['work','author','recipient','intro'].forEach(k=>{if(saved[k]!==undefined&&$(k))$(k).value=saved[k]});try{let draft=JSON.parse(localStorage.getItem('heartStudioV1TextDraft')||'null');if(draft)['work','author','recipient','intro'].forEach(k=>{if(draft[k]!==undefined&&$(k))$(k).value=draft[k]})}catch(e){}if(saved.theme&&typeof setTheme==='function'){let safeTheme=['rose','dream','gold','night'].includes(saved.theme)?saved.theme:'rose';let chip=document.querySelector('.theme-chip[data-theme="'+safeTheme+'"]');setTheme(safeTheme,chip)}renderLevels();renderItems();toast('已恢复上次保存在本机的创作内容 ♡')}catch(e){console.warn('restore skipped',e)}});
+ window.addEventListener('DOMContentLoaded',()=>{try{let saved=JSON.parse(localStorage.getItem('heartStudioV1Project')||'null');if(!saved)return;if(saved.levels?.length)levels=saved.levels;if(saved.items)items=saved.items;
+ // One-time cleanup of untouched template chapters left by earlier multi-chapter demos.
+ // Keep any extra chapter that contains user-entered questions, answers, or content.
+ const templateNames=new Set(['温柔开场','共同回忆','留给他的话','神秘线索','中途彩蛋','最终揭晓','轻松热身','一起选择','专属回应','新的一关']);
+ const staleTemplateChapters=levels.length>1&&levels.slice(1).every((l,i)=>{
+   const label=String(l.name||'').trim();
+   const untouched=!String(l.question||'').trim()&&!String(l.answer||'').trim()&&!items.some(x=>x.levelId===l.id);
+   const standardName=/^第\s*[一二三四五六七八九十\d]+\s*关$/.test(label)||templateNames.has(label);
+   const standardPrice=[0,9.9].includes(Number(l.price||0));
+   return untouched&&standardName&&standardPrice;
+ });
+ if(staleTemplateChapters){
+   const first=levels[0];levels=[first];items=items.filter(x=>x.levelId===first.id);
+   activeLevel=first.id;nextLevelId=Math.max(1,Number(first.id)||1)+1;
+   saved.levels=levels;saved.items=items;saved.activeLevel=activeLevel;saved.nextLevelId=nextLevelId;
+   try{localStorage.setItem('heartStudioV1Project',JSON.stringify(saved))}catch(e){}
+ }
+ window.levelPageIndex=0;if(saved.activeLevel)activeLevel=saved.activeLevel;if(saved.nextLevelId)nextLevelId=saved.nextLevelId;if(saved.mode)mode=saved.mode;if(saved.payData){payData=saved.payData;const qr=$('payPreview');if(qr)qr.src=payData;syncPaymentQRUI()}if(saved.coverData){coverData=saved.coverData;const cover=$('coverPreview');if(cover){cover.src=coverData;cover.hidden=false}}['work','author','recipient','intro'].forEach(k=>{if(saved[k]!==undefined&&$(k))$(k).value=saved[k]});try{let draft=JSON.parse(localStorage.getItem('heartStudioV1TextDraft')||'null');if(draft)['work','author','recipient','intro'].forEach(k=>{if(draft[k]!==undefined&&$(k))$(k).value=draft[k]})}catch(e){}if(saved.theme&&typeof setTheme==='function'){let safeTheme=['rose','dream','gold','night'].includes(saved.theme)?saved.theme:'rose';let chip=document.querySelector('.theme-chip[data-theme="'+safeTheme+'"]');setTheme(safeTheme,chip)}renderLevels();renderItems();toast('已恢复上次保存在本机的创作内容 ♡')}catch(e){console.warn('restore skipped',e)}});
  window.addEventListener('beforeunload',()=>{cancelDraftSave();if(projectSaveTimer!==null)clearTimeout(projectSaveTimer);if(projectSaveIdle!==null&&'cancelIdleCallback' in window)cancelIdleCallback(projectSaveIdle);persistNow()});window.addEventListener('pagehide',()=>{cancelDraftSave();if(projectSaveTimer!==null)clearTimeout(projectSaveTimer);if(projectSaveIdle!==null&&'cancelIdleCallback' in window)cancelIdleCallback(projectSaveIdle);persistNow()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(projectSaveTimer!==null){clearTimeout(projectSaveTimer);projectSaveTimer=null}if(projectSaveIdle!==null&&'cancelIdleCallback' in window){cancelIdleCallback(projectSaveIdle);projectSaveIdle=null}persistNow()}});
 })();
 </script>
@@ -4229,4 +4246,21 @@ window.clearRecipientDelivery=function(){
 #s3 .level-page-actions .btn:disabled,#s3 #levelPageFinish:disabled{opacity:.6;cursor:wait}
 </style>
 
+<style id="v154-equal-chapter-actions">
+#s3 .level-page-actions{
+  display:flex!important;align-items:stretch!important;justify-content:space-between!important;
+  gap:10px!important;
+}
+#s3 .level-page-actions>.btn,
+#s3 .level-page-actions>#levelPageBack,
+#s3 .level-page-actions>#levelPageAdd{
+  display:flex!important;flex:1 1 0!important;flex-basis:0!important;
+  width:calc(50% - 5px)!important;min-width:0!important;max-width:none!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+  margin:0!important;padding:0 8px!important;box-sizing:border-box!important;
+  align-self:stretch!important;align-items:center!important;justify-content:center!important;
+  vertical-align:top!important;line-height:1!important;white-space:nowrap!important;
+  transform:none!important;font-size:12px!important;
+}
+</style>
 </body></html>
