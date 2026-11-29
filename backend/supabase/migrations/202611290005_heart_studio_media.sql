@@ -53,7 +53,8 @@ declare
   v_media_id uuid;
   v_object_key text;
 begin
-  if p_kind not in ('image', 'audio', 'video')
+  if p_kind is null or p_mime is null or p_size_bytes is null or p_sha256 is null
+    or p_kind not in ('image', 'audio', 'video')
     or p_size_bytes <= 0
     or p_sha256 !~ '^[0-9a-fA-F]{64}$'
     or not (
