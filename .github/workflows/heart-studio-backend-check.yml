@@ -74,6 +74,8 @@ jobs:
         run: deno test backend/media/oss-post-signature_test.ts
       - name: Test OSS PostObject provider adapter
         run: deno test backend/media/oss-post-object-provider_test.ts
+      - name: Test verified private OSS object operations
+        run: deno test backend/media/oss-verified-private-operations_test.ts
       - name: Test media upload service
         run: deno test backend/media/service_test.ts backend/media/supabase-repository_test.ts
       - name: Test durable media cleanup worker
@@ -85,6 +87,8 @@ jobs:
           deno check backend/media/oss-post-signature_test.ts
           deno check backend/media/oss-post-object-provider.ts
           deno check backend/media/oss-post-object-provider_test.ts
+          deno check backend/media/oss-verified-private-operations.ts
+          deno check backend/media/oss-verified-private-operations_test.ts
           deno check backend/media/service.ts
           deno check backend/media/supabase-repository.ts
           deno check backend/media/cleanup-worker.ts
