@@ -12,7 +12,7 @@ function fakeDb(options: { creatorHash?: string; revoked?: boolean; expired?: bo
   const db: SupabaseMediaClient = {
     from(table: string) {
       const filters: Record<string, unknown> = {};
-      const query = {
+      const query: any = {
         select() { return query; },
         eq(column: string, value: unknown) { filters[column] = value; return query; },
         async maybeSingle() {
