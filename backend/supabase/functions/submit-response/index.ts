@@ -1,13 +1,13 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { handleOptions, json, sha256, validString } from "../_shared/http.ts";
+import { handleOptions, inputErrorResponse, json, readJson, sha256, validString } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
   const options = handleOptions(req); if (options) return options;
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   try {
-    const body = await req.json();
+    const body = await readJson(req, 24_000) as Record<string, unknown>;
     if (!validString(body?.shareToken, 32, 128)) return json({ error: "not_found" }, 404);
     const response = body?.response;
     if (!response || typeof response !== "object" || Array.isArray(response)) return json({ error: "invalid_response" }, 400);
@@ -22,6 +22,8 @@ Deno.serve(async (req) => {
     if (error) throw error;
     return json({ accepted: true }, 201);
   } catch (error) {
+    const inputError = inputErrorResponse(error);
+    if (inputError) return inputError;
     console.error("submit-response failed", error);
     return json({ error: "response_submit_failed" }, 500);
   }
