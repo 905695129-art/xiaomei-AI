@@ -18,6 +18,8 @@ Deno.test("rejects invalid digest and zero-byte media", () => {
 Deno.test("rejects MIME mismatch and oversized objects", () => {
   assertEquals(validateMediaUpload({ ...base, declaredMime: "image/svg+xml" }), "mime_not_allowed");
   assertEquals(validateMediaUpload({ ...base, size: MEDIA_LIMITS.image + 1 }), "media_too_large");
+  assertEquals(validateMediaUpload({ ...base, kind: "toString" as any }), "invalid_kind");
+  assertEquals(validateMediaUpload({ ...base, projectId: 123 as any }), "invalid_project");
 });
 Deno.test("sniffs common media containers without pretending containers prove track type", () => {
   assertEquals(sniffMediaContainer(new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])), "png");
