@@ -81,7 +81,9 @@ Deno.test("finalize verifies object digest, signature and real track facts befor
   assertEquals(good.calls.ready, 1);
   const badDigest = setup({ inspected: { ...facts, sha256: "b".repeat(64) } });
   await assertRejects(() => badDigest.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_digest_mismatch");
-  assertEquals(badDigest.calls.ready, 0);\n  assertEquals(badDigest.calls.tombstoned, 1);\n  assertEquals(badDigest.calls.deleted, 1);
+  assertEquals(badDigest.calls.ready, 0);
+  assertEquals(badDigest.calls.tombstoned, 1);
+  assertEquals(badDigest.calls.deleted, 1);
   const badTrack = setup({ inspected: { ...facts, hasVideoTrack: true } });
   await assertRejects(() => badTrack.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_track_mismatch");
   assertEquals(badTrack.calls.ready, 0);
@@ -103,7 +105,9 @@ Deno.test("download ticket requires readable share and ready media belonging to 
 Deno.test("finalize rejects expired tickets and database state races", async () => {
   const expired = setup({ pendingRecord: { ...pending, uploadExpiresAt: "2028-01-01T00:00:00.000Z" } });
   await assertRejects(() => expired.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "upload_ticket_expired");
-  assertEquals(expired.calls.inspected, 0);\n  assertEquals(expired.calls.tombstoned, 1);\n  assertEquals(expired.calls.deleted, 1);
+  assertEquals(expired.calls.inspected, 0);
+  assertEquals(expired.calls.tombstoned, 1);
+  assertEquals(expired.calls.deleted, 1);
   const race = setup({ markReady: false });
   await assertRejects(() => race.service.finalizeUpload("share-1", "secret", "media-1"), MediaServiceError, "media_state_conflict");
 });
