@@ -1,6 +1,6 @@
 /// <reference lib="deno.ns" />
 
-import { corsHeadersFor, handleOptions, json } from "./http.ts";
+import { constantTimeEqual, corsHeadersFor, handleOptions, json } from "./http.ts";
 
 Deno.test("CORS reflects only an explicitly allowlisted origin", () => {
   const previous = Deno.env.get("HEART_STUDIO_ALLOWED_ORIGINS");
@@ -64,4 +64,10 @@ Deno.test("JSON errors use request-scoped CORS policy", async () => {
     if (previous === undefined) Deno.env.delete("HEART_STUDIO_ALLOWED_ORIGINS");
     else Deno.env.set("HEART_STUDIO_ALLOWED_ORIGINS", previous);
   }
+});
+
+Deno.test("constant-time digest comparison accepts exact matches and rejects mismatches", () => {
+  if (!constantTimeEqual("a".repeat(64), "a".repeat(64))) throw new Error("matching_digest_rejected");
+  if (constantTimeEqual("a".repeat(64), "b".repeat(64))) throw new Error("different_digest_accepted");
+  if (constantTimeEqual("a".repeat(64), "a".repeat(63))) throw new Error("different_length_digest_accepted");
 });
