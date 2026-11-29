@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8f6">
+<title>Heart Studio · 专属内容</title>
+<style>
+:root{--ink:#171a18;--muted:#7b817d;--line:#e8ebe7;--paper:#fff;--bg:#f5f7f4;--green:#b7f36b;--green-dark:#78b52d;--soft:#eff8e5;--radius:22px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body{padding:0 0 env(safe-area-inset-bottom)}button{font:inherit;cursor:pointer}.shell{width:min(100%,480px);min-height:100dvh;margin:auto;background:var(--paper);position:relative;padding-bottom:112px;box-shadow:0 0 60px #19241408}
+.topbar{height:62px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(16px);z-index:5}
+.brand{font-size:17px;font-weight:850;letter-spacing:-.7px}.brand span{color:#79ad38}.secure{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.secure i{width:7px;height:7px;background:#80c341;border-radius:50%;display:inline-block}
+main{padding:22px 18px 26px}.creator{display:flex;align-items:center;gap:12px;margin-bottom:22px}.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#e6e9e5,#c9d2c7);display:grid;place-items:center;font-size:20px;font-weight:750;color:#52604f;flex:none}.creator-name{font-size:14px;font-weight:750}.creator-sub{font-size:11px;color:var(--muted);margin-top:4px}.verified{font-size:10px;background:#f0f7e9;color:#63962e;border-radius:20px;padding:4px 8px;margin-left:auto}
+.eyebrow{font-size:10px;letter-spacing:1.5px;color:#829078;font-weight:750;text-transform:uppercase;margin-bottom:9px}.headline{font-size:27px;line-height:1.2;letter-spacing:-1.15px;font-weight:850;margin:0 0 9px}.intro{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 20px}
+.bundle{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:0 10px 30px #15201408;margin-bottom:15px;transition:border-color .2s,transform .2s}.bundle.selected{border-color:#a8dc68;box-shadow:0 0 0 2px #b7f36b45,0 12px 30px #1520140c}.bundle-head{padding:15px 15px 11px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.bundle-title{font-size:15px;font-weight:800;letter-spacing:-.3px}.bundle-meta{font-size:11px;color:var(--muted);margin-top:5px}.price{font-size:15px;font-weight:850;white-space:nowrap}.price small{font-size:10px;color:var(--muted);font-weight:500}
+.media-hero{height:224px;margin:0 12px;border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(135deg,#d5d9d1,#9ca79a 48%,#e8e9e4);isolation:isolate}
+.media-art{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 28% 35%,#f5e9d7 0 8%,transparent 32%),linear-gradient(135deg,#9aa79a,#d2d7cb 48%,#6d7b70)}.media-art:before{content:"";position:absolute;width:150px;height:190px;border-radius:90px 90px 22px 22px;background:linear-gradient(145deg,#e6d5c4,#9d7864);left:50%;top:52%;transform:translate(-50%,-50%) rotate(-7deg);filter:blur(2px);opacity:.8}.media-art:after{content:"";position:absolute;width:95px;height:95px;border-radius:50%;background:#e9d4bf;left:50%;top:22%;transform:translateX(-50%);filter:blur(3px);opacity:.9}
+.blur-layer{position:absolute;inset:0;backdrop-filter:blur(13px);background:#202a2030;display:grid;place-items:center}.lockmark{width:48px;height:48px;border-radius:50%;background:#ffffffdf;display:grid;place-items:center;font-size:20px;box-shadow:0 6px 20px #0002}.preview-label{position:absolute;left:12px;top:12px;border-radius:20px;background:#ffffffed;padding:6px 9px;font-size:10px;font-weight:750}.media-caption{position:absolute;bottom:12px;left:13px;color:#fff;font-size:11px;text-shadow:0 2px 7px #0008}
+.preview-strip{display:flex;gap:8px;padding:12px 13px 3px}.thumb{height:54px;flex:1;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(135deg,#d9c6b5,#7c8a7a)}.thumb:nth-child(2){background:linear-gradient(135deg,#b6c1b3,#e3d5c8)}.thumb:nth-child(3){background:linear-gradient(135deg,#c5c8bc,#7e8d84)}.thumb.locked:after{content:"";position:absolute;inset:0;backdrop-filter:blur(5px);background:#29332945}.thumb.locked:before{content:"• • •";position:absolute;z-index:1;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:2px}
+.bundle-desc{font-size:12px;line-height:1.65;color:#656d66;padding:10px 15px 2px}.voice{margin:11px 13px 13px;padding:11px 12px;background:#f6f8f5;border-radius:13px;display:flex;align-items:center;gap:10px}.play{width:34px;height:34px;border:0;border-radius:50%;background:var(--green);font-size:13px;display:grid;place-items:center}.voice-copy{flex:1;min-width:0}.voice-copy b{display:block;font-size:11px}.voice-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.wave{height:18px;display:flex;align-items:center;gap:2px}.wave i{display:block;width:2px;border-radius:4px;background:#9dbb7b;height:5px}.wave i:nth-child(3n){height:14px}.wave i:nth-child(4n){height:9px}
+.card-foot{padding:0 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.includes{font-size:10px;color:var(--muted)}.choose{border:0;background:#f1f4ef;border-radius:30px;padding:9px 14px;font-size:11px;font-weight:750}.bundle.selected .choose{background:var(--green)}
+.locked-list{margin-top:25px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px}.section-head b{font-size:14px}.section-head span{font-size:10px;color:var(--muted)}.locked-row{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1px solid var(--line);border-radius:16px;margin-bottom:9px;background:#fff}.locked-icon{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#e2e8df,#c3cec0);display:grid;place-items:center;font-size:18px;filter:saturate(.65)}.locked-info{flex:1;min-width:0}.locked-info b{font-size:12px;display:block}.locked-info small{font-size:10px;color:var(--muted);display:block;margin-top:4px}.locked-price{font-size:12px;font-weight:800}.locked-row button{border:0;background:#f2f5ef;border-radius:20px;padding:8px 11px;font-size:10px;font-weight:750}
+.bottom-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:6}.bottom-inner{display:flex;align-items:center;gap:12px}.total{flex:1}.total small{font-size:10px;color:var(--muted);display:block}.total b{font-size:19px;letter-spacing:-.5px}.unlock{border:0;border-radius:14px;background:var(--green);color:#1d2717;font-weight:850;font-size:14px;padding:15px 22px;min-width:160px;box-shadow:0 5px 16px #a6d96a45;transition:transform .18s,filter .18s}.unlock:active{transform:scale(.97);filter:brightness(.96)}
+.note{text-align:center;color:#9aa098;font-size:9px;margin-top:8px}
+.modal{position:fixed;inset:0;background:#10171070;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .22s}.modal.show{opacity:1;pointer-events:auto}.sheet{width:min(100%,448px);border-radius:24px 24px 18px 18px;background:#fff;padding:22px 19px calc(20px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .25s}.modal.show .sheet{transform:translateY(0)}.grab{height:4px;width:36px;border-radius:8px;background:#e6e9e4;margin:-9px auto 17px}.sheet h2{font-size:20px;letter-spacing:-.5px;margin:0 0 7px}.sheet p{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 16px}.pay-line{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:12px}.pay-line strong{font-size:19px}.pay-method{padding:12px;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;gap:9px;margin:12px 0 16px;font-size:12px}.pay-dot{width:18px;height:18px;border-radius:50%;background:#07c160;color:white;font-size:12px;display:grid;place-items:center}.pay-now{width:100%;border:0;border-radius:14px;background:var(--green);padding:15px;font-weight:850}.demo-warning{font-size:9px;color:#9a9f97;text-align:center;margin-top:10px}
+.unlocked-content{display:none;padding:15px}.unlocked-content.show{display:block;animation:reveal .55s cubic-bezier(.16,1,.3,1)}@keyframes reveal{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+.reveal-photo{height:205px;border-radius:15px;background:linear-gradient(135deg,#d7c6b5,#758a78 55%,#e4dfd4);display:grid;place-items:center;color:#fff;font-size:12px;text-shadow:0 2px 6px #0007}.message{font:italic 17px Georgia,serif;line-height:1.55;margin:14px 0 5px}.revealed-label{font-size:10px;color:#669b32;font-weight:800;letter-spacing:1px}.mini-game{border:1px solid #e8ede4;background:#f8faf6;border-radius:15px;padding:14px;margin-top:14px}.mini-game b{font-size:12px}.mini-game p{font-size:11px;color:var(--muted);margin:6px 0 10px}.answers{display:flex;gap:7px}.answers button{flex:1;border:1px solid #e2e8dc;background:#fff;border-radius:10px;padding:10px 4px;font-size:10px}.answers button.correct{background:#eaf7df;border-color:#9bc86a}
+.toast{position:fixed;left:50%;bottom:105px;transform:translate(-50%,10px);background:#20271f;color:#fff;padding:10px 15px;border-radius:24px;font-size:11px;opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){body{padding:24px 0}.shell{border-radius:26px;overflow:hidden;min-height:calc(100dvh - 48px)}.topbar{border-radius:26px 26px 0 0}.bottom-bar{bottom:24px;border-radius:0 0 26px 26px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar"><div class="brand">heart<span>studio</span></div><div class="secure"><i></i> 私密专属链接</div></header>
+  <main>
+    <div class="creator"><div class="avatar">L</div><div><div class="creator-name">Luna 给你留的内容</div><div class="creator-sub">只分享给你 · 3 份专属内容</div></div><span class="verified">专属邀请</span></div>
+    <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
+    <h1 class="headline">她给你准备了<br>几份特别的内容。</h1>
+    <p class="intro">先看看预览。每一份内容都可以单独解锁，确认价格后再决定是否打开。</p>
+
+    <section class="bundle selected" id="bundle1">
+      <div class="bundle-head"><div><div class="bundle-title">01 · 有句话想亲口告诉你</div><div class="bundle-meta">照片 · 语音 · 一段留言</div></div><div class="price">¥ 6.80</div></div>
+      <div class="media-hero"><div class="media-art"></div><div class="blur-layer" id="blur1"><div class="lockmark">⌑</div></div><span class="preview-label">内容预览</span><span class="media-caption" id="mediaCaption">还有 4 张照片和一段语音</span></div>
+      <div class="preview-strip"><div class="thumb"></div><div class="thumb locked"></div><div class="thumb locked"></div></div>
+      <div class="bundle-desc">“有些话打字说不清楚，想让你听听我的声音。”</div>
+      <div class="voice"><button class="play" id="playVoice" aria-label="播放语音">▶</button><div class="voice-copy"><b>听听她留给你的语音</b><small id="voiceStatus">免费试听 · 00:12</small></div><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="unlocked-content" id="reveal1">
+        <div class="revealed-label">已解锁 · ONLY FOR YOU</div>
+        <div class="reveal-photo">照片内容已展示 · 演示素材</div>
+        <div class="message">“其实那天和你在一起的时候，我偷偷开心了很久。”</div>
+        <div class="mini-game"><b>小小互动 · 你还记得吗？</b><p>你们第一次一起吃饭，点的是哪一道？</p><div class="answers"><button>火锅</button><button class="correct">烤肉</button><button>日料</button></div></div>
+      </div>
+      <div class="card-foot"><span class="includes">1 个预览 · 4 张照片 · 1 段语音</span><button class="choose" id="choose1">查看这一份</button></div>
+    </section>
+
+    <div class="locked-list">
+      <div class="section-head"><b>还有这些内容</b><span>按份解锁 · 不自动续费</span></div>
+      <div class="locked-row" data-id="2"><div class="locked-icon">▧</div><div class="locked-info"><b>02 · 那天拍下的照片</b><small>6 张照片 · 1 段小视频</small></div><div class="locked-price">¥ 9.90</div><button>预览</button></div>
+      <div class="locked-row" data-id="3"><div class="locked-icon">✦</div><div class="locked-info"><b>03 · 留给你的隐藏惊喜</b><small>1 段视频 · 1 份特别留言</small></div><div class="locked-price">¥ 12.80</div><button>预览</button></div>
+    </div>
+  </main>
+</div>
+<div class="bottom-bar"><div class="bottom-inner"><div class="total"><small>当前选择 · 单次解锁</small><b id="bottomPrice">¥ 6.80</b></div><button class="unlock" id="unlockBtn">解锁这一份 →</button></div><div class="note">付款前确认内容与价格 · 不自动续费</div></div>
+
+<div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="sheet"><div class="grab"></div><h2 id="payTitle">确认解锁这一份内容？</h2><p>解锁后即可查看本份包含的照片、语音和留言。请确认内容与金额后再继续。</p><div class="pay-line"><span id="payName">有句话想亲口告诉你</span><strong id="payPrice">¥ 6.80</strong></div><div class="pay-method"><span class="pay-dot">✓</span><span>演示支付方式 · 微信支付样式</span><span style="margin-left:auto;color:#8a9288">已选</span></div><button class="pay-now" id="demoPay">模拟支付并打开内容</button><div class="demo-warning">这是交互原型，不会发起真实扣款。</div></div>
+</div>
+<div class="toast" id="toast">已为你打开这份内容</div>
+<script>
+const state={selected:1,unlocked:false,prices:{1:"¥ 6.80",2:"¥ 9.90",3:"¥ 12.80"},names:{1:"有句话想亲口告诉你",2:"那天拍下的照片",3:"留给你的隐藏惊喜"}};
+const $=id=>document.getElementById(id);
+function selectBundle(id){
+ state.selected=id;
+ document.querySelectorAll(".bundle").forEach(x=>x.classList.remove("selected"));
+ $("bundle1").classList.add("selected");
+ $("bottomPrice").textContent=state.prices[id];
+ $("payPrice").textContent=state.prices[id];
+ $("payName").textContent=state.names[id];
+ $("payTitle").textContent="确认解锁这一份内容？";
+ if(id!==1){$("toast").textContent="已切换到："+state.names[id];showToast();}
+}
+function showToast(){const t=$("toast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
+$("choose1").addEventListener("click",()=>{selectBundle(1);$("bundle1").scrollIntoView({behavior:"smooth",block:"center"})});
+document.querySelectorAll(".locked-row").forEach(row=>row.addEventListener("click",()=>{
+ const id=Number(row.dataset.id);selectBundle(id);
+ $("payName").textContent=state.names[id];
+ $("payTitle").textContent="查看这份内容";
+ $("payPrice").textContent=state.prices[id];
+ $("payModal").classList.add("show");
+}));
+$("unlockBtn").addEventListener("click",()=>{$("payTitle").textContent="确认解锁这一份内容？";$("payName").textContent=state.names[state.selected];$("payPrice").textContent=state.prices[state.selected];$("payModal").classList.add("show")});
+$("payModal").addEventListener("click",e=>{if(e.target===$("payModal"))$("payModal").classList.remove("show")});
+$("demoPay").addEventListener("click",()=>{
+ $("payModal").classList.remove("show");
+ if(state.selected===1){
+   state.unlocked=true;$("blur1").style.display="none";$("reveal1").classList.add("show");$("mediaCaption").textContent="这一份内容已完整打开";$("choose1").textContent="已解锁";$("choose1").disabled=true;$("choose1").style.opacity=".55";$("unlockBtn").textContent="已解锁 ✓";$("unlockBtn").disabled=true;$("unlockBtn").style.opacity=".55";
+   $("toast").textContent="已解锁 · 内容正在为你揭晓";showToast();
+ }else{
+   $("toast").textContent="当前仅展示交互流程，其他内容尚未配置";showToast();
+ }
+});
+$("playVoice").addEventListener("click",()=>{
+ const b=$("playVoice"),s=$("voiceStatus");
+ if(b.textContent==="▶"){b.textContent="Ⅱ";s.textContent="正在播放试听 · 00:12";}else{b.textContent="▶";s.textContent="免费试听 · 00:12";}
+});
+document.querySelectorAll(".answers button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".answers button").forEach(x=>x.classList.remove("correct"));
+ b.classList.add("correct");
+ $("toast").textContent=b.textContent==="烤肉"?"答对了！她还记得那一天。":"收到你的答案啦。";
+ showToast();
+}));
+</script>
+</body>
+</html>
