@@ -9,7 +9,11 @@ export function resolveSupabaseAdminCredentials(input: {
   legacyServiceRoleKey?: string | null;
 }): SupabaseAdminCredentials {
   const url = input.url?.trim() ?? "";
-  if (!url || !/^https:\/\//i.test(url)) throw new Error("supabase_admin_not_configured");
+  let parsedUrl: URL;
+  try { parsedUrl = new URL(url); } catch { throw new Error("supabase_admin_not_configured"); }
+  const localHttp = parsedUrl.protocol === "http:" &&
+    ["localhost", "127.0.0.1", "::1", "kong"].includes(parsedUrl.hostname);
+  if (parsedUrl.protocol !== "https:" && !localHttp) throw new Error("supabase_admin_not_configured");
 
   let secretKey = "";
   if (input.secretKeysJson) {
