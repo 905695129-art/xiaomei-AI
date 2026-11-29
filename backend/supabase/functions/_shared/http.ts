@@ -1,8 +1,17 @@
-export const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+const BASE_CORS_HEADERS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
+
+/** Exact-origin allowlist; empty configuration intentionally disables browser CORS. */
+export function corsHeadersFor(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin");
+  const allowed = (Deno.env.get("HEART_STUDIO_ALLOWED_ORIGINS") ?? "")
+    .split(",").map((item) => item.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return BASE_CORS_HEADERS;
+  return { ...BASE_CORS_HEADERS, "Access-Control-Allow-Origin": origin };
+}
 
 export class HttpInputError extends Error {
   constructor(public status: number, public code: string) {
@@ -11,11 +20,17 @@ export class HttpInputError extends Error {
   }
 }
 
-export function json(data: unknown, status = 200): Response {
+export function json(
+  req: Request,
+  data: unknown,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      ...corsHeaders,
+      ...corsHeadersFor(req),
+      ...extraHeaders,
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
@@ -83,9 +98,14 @@ export function validString(value: unknown, min = 16, max = 256): value is strin
 }
 
 export function handleOptions(req: Request): Response | null {
-  return req.method === "OPTIONS"
-    ? new Response("ok", { headers: corsHeaders })
-    : null;
+  if (req.method !== "OPTIONS") return null;
+  const origin = req.headers.get("origin");
+  const allowed = (Deno.env.get("HEART_STUDIO_ALLOWED_ORIGINS") ?? "")
+    .split(",").map((item) => item.trim()).filter(Boolean);
+  if (origin && !allowed.includes(origin)) {
+    return new Response("origin_not_allowed", { status: 403, headers: corsHeadersFor(req) });
+  }
+  return new Response("ok", { headers: corsHeadersFor(req) });
 }
 
 export function inputErrorResponse(error: unknown): Response | null {
