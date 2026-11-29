@@ -42,7 +42,7 @@ begin
 
   v_window_seconds := p_window_seconds;
   v_window_start := pg_catalog.to_timestamp(
-    pg_catalog.floor(pg_catalog.extract(epoch from v_now) / v_window_seconds) * v_window_seconds
+    pg_catalog.floor(extract(epoch from v_now) / v_window_seconds) * v_window_seconds
   );
 
   insert into public.heart_studio_rate_limits as current_bucket
