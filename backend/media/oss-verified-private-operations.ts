@@ -36,7 +36,7 @@ export interface TrustedMediaInspector {
 function validateObjectKey(key: string): void {
   if (typeof key !== "string" || key.length < 16 || key.length > 1024 ||
     key.startsWith("/") || key.includes("..") || key.includes("\\") ||
-    /[\\u0000-\\u001f\\u007f]/.test(key)) {
+    /[\u0000-\u001f\u007f]/.test(key)) {
     throw new TypeError("invalid_object_key");
   }
 }
