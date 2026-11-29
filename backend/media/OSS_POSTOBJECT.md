@@ -6,7 +6,7 @@ no OSS bucket, domain, credentials, cloud account, or production endpoint is pro
 ## Upload flow
 
 1. The trusted API authenticates the creator and atomically reserves the media quota in the database.
-2. `OssPostObjectProvider.createPutTicket` builds a short-lived policy and signs it with OSS Signature V4.
+2. `OssPostObjectProvider.createUploadAuthorization` builds a short-lived policy and signs it with OSS Signature V4.
 3. The API returns a `POST` ticket containing the bucket upload host and exact form fields. It never returns AccessKeySecret.
 4. The browser builds `FormData`, appends every returned field, and appends exactly one `file` part LAST. The file part must carry the declared MIME type. Do not manually set the multipart Content-Type request header; the browser must generate the boundary.
 5. The browser posts to the configured HTTPS bucket host. A successful PostObject response is 204.
