@@ -22,7 +22,7 @@ const pending: PendingMedia = {
 
 function setup(overrides: {
   authorized?: boolean; reserved?: PendingMedia | null; inspected?: VerifiedMediaFacts;
-  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean;
+  readable?: boolean; ready?: PendingMedia | null; pendingRecord?: PendingMedia; putFails?: boolean; markReady?: boolean; deleteFailsOnce?: boolean;
 } = {}) {
   const calls = { reserved: 0, released: 0, put: 0, inspected: 0, ready: 0, get: 0, deleted: 0, tombstoned: 0 };
   const repo: MediaRepository = {
@@ -39,7 +39,7 @@ function setup(overrides: {
     createPutTicket: async () => { calls.put++; if (overrides.putFails) throw new Error("provider down"); return { url: "https://signed.invalid/put", headers: { "Content-Type": "image/png" } }; },
     inspectObject: async () => { calls.inspected++; return overrides.inspected ?? facts; },
     createGetTicket: async () => { calls.get++; return "https://signed.invalid/get"; },
-    deleteObject: async () => { calls.deleted++; },
+    deleteObject: async () => { calls.deleted++; if (overrides.deleteFailsOnce && calls.deleted === 1) throw new Error('temporary object-store failure'); },
   };
   return { service: new MediaService(repo, provider, () => Date.parse("2029-01-01T00:00:00.000Z")), calls };
 }
@@ -115,4 +115,15 @@ Deno.test("media is tombstoned before private object deletion", async () => {
   assertEquals(calls.tombstoned, 1);
   assertEquals(calls.deleted, 1);
   assertEquals(calls.released, 0);
+});
+
+
+Deno.test("object deletion can retry after the database tombstone is written", async () => {
+  const { service, calls } = setup({ deleteFailsOnce: true });
+  await assertRejects(() => service.deleteMedia("share-1", "media-1"));
+  assertEquals(calls.tombstoned, 1);
+  assertEquals(calls.deleted, 1);
+  await service.deleteMedia("share-1", "media-1");
+  assertEquals(calls.tombstoned, 2);
+  assertEquals(calls.deleted, 2);
 });
