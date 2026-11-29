@@ -11,7 +11,7 @@
 ## 部署前必须具备
 1. 创建一个 Supabase 项目并取得 Project URL、anon key、service-role key。
 2. 在受控终端登录 Supabase CLI 并链接项目。
-3. 执行数据库迁移。
+3. 执行全部数据库迁移（包括 `202611290004_heart_studio_rate_limits.sql`），并验证限流 RPC 可用。
 4. 将 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 设置为 Edge Function secrets。
 5. 部署四个 Edge Functions。
 6. 在正式域名上配置允许的 CORS 来源、隐私政策、删除/撤销流程和监控。
@@ -43,7 +43,9 @@ supabase functions deploy manage-share
 - V148 HTML 尚未接入此 adapter，原来的邀请文案仍不是可跨设备访问的分享链接。
 - 已按 V148 完整备份字段建立项目 schema 校验：章节 ID 唯一、价格/文本/主题/模式/内容类型/章节引用逐项校验；封面和收款码只接受受限 PNG/JPEG/WebP data URL。
 - 图片/音频/视频尚未迁移到私有对象存储。当前 API 会拒绝 `mediaData` 和本机 IndexedDB `blobKey`，避免生成跨设备无法读取的假分享；媒体分享必须先实现签名上传/下载与配额。
-- 尚未加入速率限制、垃圾内容举报/删除后台、正式隐私政策、监控和备份策略。
+- 已加入数据库原子限流：创建分享每 IP 5 次/10 分钟；读取分享每 IP 90 次/分钟、每 token 30 次/分钟；提交回应每 IP 10 次/分钟、每分享 20 次/分钟；管理回应/撤销每 IP 与每创建者密钥各 20 次/分钟。所有端点另有 IP 全局 120 次/分钟保护。限流键只存 SHA-256，不保存原始 IP/token/secret；数据库 RPC 不可用时写接口/读取接口 fail-closed 返回 503。
+- 限流迁移尚未应用到真实数据库；过期桶需在生产环境配置定期清理任务。WAF/网关级限流仍需在最终境内云平台配置，数据库限流不是 DDoS 防护替代品。
+- 垃圾内容举报/删除后台、正式隐私政策、监控和备份策略仍未完成。
 - 不含支付订单、真实到账校验或自动退款。
 - creatorSecret 只在创建分享时返回一次；前端接入后必须提示用户安全保存，不能明文上传日志。
 
