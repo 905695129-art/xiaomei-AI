@@ -13,7 +13,7 @@ Deno.test("rate limits are keyed by hashes and accept a permitted request", asyn
   const req = new Request("https://example.test", { headers: { "x-forwarded-for": "203.0.113.9" } });
   const result = await enforceRateLimits(supabase, req, [
     { scope: "share", identity: "secret-token-value", limit: 5, windowSeconds: 60 },
-  ]);
+  ], "test-only-pepper-secret-with-at-least-32-bytes");
   if (result !== null) throw new Error("permitted request was blocked");
   if (calls.length !== 2) throw new Error(`expected two buckets, received ${calls.length}`);
   for (const call of calls) {
