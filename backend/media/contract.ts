@@ -10,10 +10,13 @@ export type MediaContainer =
   | "webm-ebml" | "ogg" | "wav-riff" | "mp3";
 export type MediaUploadTicket = {
   mediaId: string;
-  objectKey: string;
-  uploadUrl: string;
-  method: "PUT";
+  /** Short-lived HTTPS endpoint; never a permanent/public object URL. */
+  url: string;
+  /** OSS PostObject and provider-neutral signed PUT are both supported. */
+  method: "POST" | "PUT";
   headers: Record<string, string>;
+  /** Required for POST form uploads; the browser appends the file part last. */
+  fields?: Record<string, string>;
   expiresAt: string;
   maxBytes: number;
 };
