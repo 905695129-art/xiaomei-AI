@@ -22,8 +22,9 @@ const items=[
 items[5].img="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=900&auto=format&fit=crop";
 let current=0;
 const grid=document.getElementById('grid');
-items.forEach((p,i)=>{const c=document.createElement('div');c.className='card';c.innerHTML='<div class="cover"><img src="'+p.img+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span></div><div class="details"><div class="title">'+p.title+'</div><div class="price">¥'+p.price+'</div><button class="shop">解锁</button></div>';c.onclick=()=>openItem(i);grid.appendChild(c)});
+items.forEach((p,i)=>{const c=document.createElement('div');c.className='card';c.innerHTML='<div class="cover"><img src="'+p.img+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span></div><div class="details"><div class="title">'+p.title+'</div><div class="price">¥'+money(p.price)+'</div><button class="shop">解锁</button></div>';c.onclick=()=>openItem(i);grid.appendChild(c)});
 function openItem(i){current=i;document.getElementById('store').style.display='none';document.getElementById('detail').classList.add('show');document.getElementById('large').src=items[i].img;document.getElementById('counter').textContent=String(i+1).padStart(2,'0');document.getElementById('heroNum').textContent=String(i+1).padStart(2,'0');document.getElementById('bigprice').textContent='¥'+money(items[i].price);window.scrollTo(0,0)}
 function back(){document.getElementById('detail').classList.remove('show');document.getElementById('store').style.display='block';window.scrollTo(0,0)}
-function money(value){return String(value).replace(/(\.\d*?[1-9])0+$/,'$1').replace(/\.0+$/,'')}\nfunction pay(){const t=document.getElementById('toast');t.textContent='演示页面：尚未接入真实微信支付 / 支付宝';t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function money(value){return String(value).replace(/(\.\d*?[1-9])0+$/,'$1').replace(/\.0+$/,'')}
+function pay(){const t=document.getElementById('toast');t.textContent='演示页面：尚未接入真实微信支付 / 支付宝';t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
 </script></body></html>
